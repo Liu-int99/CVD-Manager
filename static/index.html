@@ -1,0 +1,4456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CVD 实验数据管理系统</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Microsoft YaHei", Arial, sans-serif;
+    margin: 0; background: #eef1f6; color: #333;
+  }
+  header {
+    background: #2c3e50; color: white;
+    padding: 14px 24px; display: flex; justify-content: space-between;
+    align-items: center; flex-wrap: wrap; gap: 10px;
+    position: sticky; top: 0; z-index: 100;
+  }
+  header h1 { margin: 0; font-size: 20px; }
+  .btn {
+    padding: 8px 16px; border: none; border-radius: 6px;
+    cursor: pointer; font-size: 14px; transition: opacity 0.15s;
+  }
+  .btn:hover { opacity: 0.85; }
+  .btn-primary { background: #3498db; color: white; }
+  .btn-success { background: #27ae60; color: white; }
+  .btn-danger  { background: #e74c3c; color: white; }
+  .btn-warn    { background: #f39c12; color: white; }
+  .btn-ghost   { background: #ecf0f1; color: #333; }
+  .btn-sm      { padding: 4px 10px; font-size: 12px; }
+  .btn-xs      { padding: 2px 6px; font-size: 11px; }
+
+  .toolbar {
+    padding: 12px 24px; background: white;
+    border-bottom: 1px solid #ddd;
+    display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+    position: sticky; top: 60px; z-index: 99;
+  }
+
+  .cards {
+    padding: 20px; display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(900px, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 1400px) {
+    .cards { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: white; border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    transition: box-shadow 0.2s;
+  }
+  .card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.14); }
+
+  .card-header {
+    background: linear-gradient(135deg, #34495e, #2c3e50);
+    color: white; padding: 12px 18px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .card-header .id {
+    font-size: 18px; font-weight: bold; letter-spacing: 1px;
+  }
+  .card-header .actions { display: flex; gap: 6px; }
+
+  .card-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1.6fr;
+    gap: 0;
+    flex: 1;
+  }
+  @media (max-width: 1100px) {
+    .card-body { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 700px) {
+    .card-body { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    padding: 12px 14px;
+    border-right: 1px solid #eef1f6;
+    font-size: 13px; line-height: 1.7;
+  }
+  .panel:last-child { border-right: none; }
+  .panel h4 {
+    margin: 0 0 8px; font-size: 13px;
+    color: #3498db; text-transform: uppercase;
+    letter-spacing: 0.5px; border-bottom: 1px dashed #d5dbe3;
+    padding-bottom: 4px;
+  }
+  .panel .field { display: flex; gap: 6px; }
+  .panel .field .k { color: #7f8c8d; flex-shrink: 0; }
+  .panel .field .v { color: #2c3e50; word-break: break-all; }
+  .panel .empty { color: #bdc3c7; font-style: italic; }
+  .panel .btn-block {
+    display: block; width: 100%; text-align: center; margin-top: 6px;
+  }
+
+  .result-block {
+    border: 1px solid #eef1f6; border-radius: 8px;
+    padding: 8px 10px; margin-bottom: 10px; background: #fafbfc;
+  }
+  .result-block h5 {
+    margin: 0 0 6px; font-size: 12px;
+    color: #2c3e50; display: flex; justify-content: space-between; align-items: center;
+  }
+  .result-block h5 .type-name { font-weight: bold; color: #3498db; }
+  .thumb-grid {
+    display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0;
+  }
+  .thumb-wrap {
+    position: relative; display: inline-block;
+  }
+  .thumb {
+    width: 64px; height: 64px; border-radius: 6px;
+    background: #ecf0f1; border: 1px solid #d5dbe3;
+    object-fit: cover; cursor: pointer; display: block;
+  }
+  .thumb:hover { border-color: #3498db; }
+  .thumb-density {
+    position: absolute; right: 2px; bottom: 2px;
+    background: rgba(0,0,0,0.65); color: white;
+    font-size: 10px; padding: 1px 4px; border-radius: 3px;
+    pointer-events: none;
+  }
+  .thumb-more {
+    width: 64px; height: 64px; border-radius: 6px;
+    background: #dfe6ec; border: 1px dashed #95a5a6;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    color: #555; font-size: 11px; font-weight: bold;
+  }
+  .thumb-more:hover { background: #cfd8e0; }
+  .file-line {
+    font-size: 12px; color: #2c3e50;
+    display: flex; align-items: center; gap: 4px;
+    margin: 2px 0; cursor: pointer;
+  }
+  .file-line:hover { color: #3498db; text-decoration: underline; }
+  .file-line .icon { color: #7f8c8d; }
+  .file-more {
+    font-size: 11px; color: #3498db; cursor: pointer; margin-left: 6px;
+  }
+  .hint-text {
+    color: #bdc3c7; font-size: 11px; font-style: italic;
+    margin: 3px 0;
+  }
+  .extra-files {
+    margin-top: 6px; font-size: 11px; color: #95a5a6;
+  }
+  .extra-files .item { cursor: pointer; }
+  .extra-files .item:hover { color: #3498db; text-decoration: underline; }
+
+  .upload-row {
+    display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap; align-items: center;
+  }
+  .upload-btn {
+    font-size: 11px; padding: 3px 8px; border-radius: 4px;
+    border: 1px solid #3498db; background: white; color: #3498db;
+    cursor: pointer;
+  }
+  .upload-btn:hover { background: #3498db; color: white; }
+
+  .drop-zone {
+    font-size: 11px; padding: 3px 10px; border-radius: 4px;
+    border: 1px dashed #95a5a6; background: #fafbfc; color: #7f8c8d;
+    cursor: default; min-height: 20px; display: inline-flex;
+    align-items: center; justify-content: center; gap: 4px;
+    transition: all 0.15s;
+    user-select: none;
+    white-space: nowrap;
+  }
+  .drop-zone.dragover {
+    border-color: #3498db; background: #eaf4fb; color: #2980b9;
+    border-style: solid;
+  }
+  .drop-zone.uploading {
+    border-color: #f39c12; background: #fef5e7; color: #d68910;
+  }
+  .drop-zone.success {
+    border-color: #27ae60; background: #eafaf1; color: #1e8449;
+  }
+  .drop-zone.error {
+    border-color: #e74c3c; background: #fdedec; color: #c0392b;
+  }
+
+  .modal-mask {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+    display: none; align-items: flex-start; justify-content: center;
+    z-index: 1000; padding: 30px 20px; overflow-y: auto;
+  }
+  .modal-mask.show { display: flex; }
+  #addOptionModalMask { z-index: 3000; }
+  .modal {
+    background: white; width: 100%; max-width: 900px;
+    border-radius: 10px; padding: 24px;
+    max-height: 90vh; overflow-y: auto;
+  }
+  .modal.modal-sm { max-width: 460px; }
+  .modal.modal-lg { max-width: 1100px; }
+  .modal h2 { margin-top: 0; }
+  .form-row { display: flex; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+  .form-group { flex: 1; min-width: 180px; display: flex; flex-direction: column; }
+  .form-group label { font-size: 13px; margin-bottom: 4px; color: #555; }
+  .form-group input, .form-group textarea, .form-group select {
+    padding: 8px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px;
+    font-family: inherit;
+  }
+  .form-group input:disabled, .form-group select:disabled {
+    background: #f5f5f5; color: #999; cursor: not-allowed;
+  }
+  .form-group textarea { resize: vertical; min-height: 60px; }
+  .section-title {
+    font-weight: bold; margin: 18px 0 10px;
+    border-left: 4px solid #3498db; padding-left: 10px;
+    font-size: 15px; color: #2c3e50;
+  }
+  .modal-footer {
+    display: flex; justify-content: flex-end; gap: 10px;
+    margin-top: 20px; padding-top: 16px; border-top: 1px solid #eee;
+    position: sticky; bottom: -24px; background: white;
+  }
+  .empty-state {
+    text-align: center; padding: 60px 20px; color: #95a5a6;
+  }
+  .empty-state .big { font-size: 48px; margin-bottom: 12px; }
+  .template-item {
+    padding: 10px 14px; border: 1px solid #eef1f6; border-radius: 8px;
+    margin-bottom: 10px; display: flex; justify-content: space-between;
+    align-items: center; background: #fafbfc;
+  }
+  .template-item .name { font-weight: bold; color: #2c3e50; }
+
+  .base-checklist {
+    max-height: 180px; overflow-y: auto;
+    border: 1px solid #ddd; border-radius: 6px; padding: 8px;
+    background: #fafbfc;
+  }
+  .base-checklist label {
+    display: flex; align-items: center; gap: 8px;
+    padding: 4px 6px; font-size: 14px; cursor: pointer;
+    border-radius: 4px;
+  }
+  .base-checklist label:hover { background: #eef1f6; }
+  .base-checklist input[type=checkbox] { cursor: pointer; }
+
+  .image-viewer-mask {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+    display: none; z-index: 2000;
+    padding: 20px;
+  }
+  .image-viewer-mask.show { display: flex; }
+  .image-viewer-layout {
+    flex: 1; display: flex; gap: 16px;
+    max-width: 100%; max-height: 100%;
+  }
+  .image-viewer-left {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    min-width: 0; overflow: hidden;
+  }
+  .image-viewer-left img {
+    max-width: 100%; max-height: calc(100vh - 140px);
+    border-radius: 8px; background: white;
+    user-select: none;
+    cursor: grab; will-change: transform;
+  }
+  .image-viewer-bar {
+    background: rgba(255,255,255,0.95); color: #333;
+    padding: 8px 14px; border-radius: 6px;
+    font-size: 14px; display: flex; gap: 14px; align-items: center;
+    margin-top: 10px;
+  }
+  .image-viewer-bar button {
+    background: #3498db; color: white; border: none; border-radius: 4px;
+    padding: 4px 10px; cursor: pointer; font-size: 13px;
+  }
+  .image-viewer-bar button:hover { opacity: 0.85; }
+  .image-viewer-right {
+    width: 320px; background: white; border-radius: 8px;
+    padding: 16px; overflow-y: auto; flex-shrink: 0;
+  }
+  .image-viewer-right h3 {
+    margin: 0 0 12px; font-size: 15px; color: #2c3e50;
+  }
+  .image-viewer-right .form-group { margin-bottom: 12px; min-width: 0; }
+  .image-viewer-right label { font-size: 12px; }
+  .image-viewer-right input, .image-viewer-right select {
+    padding: 6px; font-size: 13px;
+  }
+  .iv-quick-add {
+    font-size: 11px; color: #3498db; cursor: pointer;
+    margin-top: 4px; display: inline-block;
+  }
+  .iv-quick-add:hover { text-decoration: underline; }
+  .iv-save-status {
+    font-size: 11px; color: #27ae60; margin-top: 8px;
+    text-align: center; min-height: 16px;
+  }
+
+  @media (max-width: 900px) {
+    .image-viewer-layout { flex-direction: column; }
+    .image-viewer-right {
+      width: 100%; max-height: 40vh;
+    }
+    .image-viewer-left img {
+      max-height: calc(60vh - 120px);
+    }
+  }
+
+  .quick-btns {
+    display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap;
+  }
+  .quick-btn {
+    font-size: 11px; padding: 3px 8px; border-radius: 4px;
+    border: 1px solid #3498db; background: white; color: #3498db;
+    cursor: pointer; font-family: inherit;
+  }
+  .quick-btn:hover { background: #3498db; color: white; }
+  .quick-btn:disabled {
+    border-color: #ccc; color: #ccc; cursor: not-allowed;
+  }
+
+  .rule-hint {
+    font-size: 11px; color: #95a5a6;
+    margin-top: 4px; line-height: 1.4;
+  }
+  .rule-hint.active { color: #27ae60; }
+
+  .event-card {
+    background: white; border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    padding: 16px 20px; margin-bottom: 12px;
+    border-left: 4px solid #3498db;
+    display: flex; gap: 16px; align-items: flex-start;
+  }
+  .event-card.type-change { border-left-color: #27ae60; }
+  .event-card.type-error  { border-left-color: #e74c3c; }
+  .event-card.type-other  { border-left-color: #95a5a6; }
+
+  .event-card .info { flex: 1; min-width: 0; }
+  .event-card .row1 {
+    display: flex; justify-content: space-between; align-items: baseline;
+    flex-wrap: wrap; gap: 8px;
+  }
+  .event-card .event-id {
+    font-weight: bold; color: #2c3e50; font-size: 15px;
+  }
+  .event-card .event-type {
+    font-size: 13px; color: #7f8c8d; margin-left: 8px;
+  }
+  .event-card .event-datetime {
+    font-size: 12px; color: #95a5a6;
+  }
+  .event-card .event-desc {
+    font-size: 13px; color: #555; margin-top: 6px;
+    white-space: pre-wrap; word-break: break-all;
+  }
+  .event-card .event-thumbs {
+    display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap;
+  }
+  .event-card .event-actions {
+    display: flex; flex-direction: column; gap: 6px; flex-shrink: 0;
+  }
+
+  .detail-section {
+    margin-top: 14px; padding-top: 10px;
+    border-top: 1px dashed #e0e0e0;
+  }
+  .detail-row {
+    display: flex; gap: 8px; margin: 4px 0;
+    font-size: 13px; line-height: 1.7;
+  }
+  .detail-row .k { color: #7f8c8d; min-width: 140px; flex-shrink: 0; }
+  .detail-row .v { color: #2c3e50; word-break: break-all; flex: 1; }
+  .detail-imgs {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px;
+  }
+  .detail-imgs img {
+    width: 100px; height: 100px; object-fit: cover;
+    border-radius: 6px; border: 1px solid #ddd; cursor: pointer;
+  }
+  .detail-imgs img:hover { border-color: #3498db; }
+
+  .ev-img-item {
+    position: relative; display: inline-block; margin-right: 6px; margin-bottom: 6px;
+  }
+  .ev-img-item img {
+    width: 100px; height: 100px; object-fit: cover;
+    border-radius: 6px; border: 1px solid #ddd; cursor: pointer;
+    display: block;
+  }
+  .ev-img-item img:hover { border-color: #3498db; }
+  .ev-img-item .ev-img-del {
+    position: absolute; top: -6px; right: -6px;
+    width: 20px; height: 20px; border-radius: 50%;
+    background: #e74c3c; color: white; border: 2px solid white;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; line-height: 1; padding: 0;
+  }
+  .ev-img-item .ev-img-del:hover { background: #c0392b; }
+
+  .growth-mgr-item {
+    background: #fafbfc; border: 1px solid #eef1f6;
+    border-radius: 10px; padding: 12px 16px; margin-bottom: 12px;
+    border-left: 4px solid #3498db;
+  }
+  .growth-mgr-item .row1 {
+    display: flex; justify-content: space-between; align-items: baseline;
+    flex-wrap: wrap; gap: 8px; margin-bottom: 8px;
+  }
+  .growth-mgr-item .gid {
+    font-weight: bold; color: #2c3e50; font-size: 15px;
+  }
+  .growth-mgr-item .gmeta {
+    font-size: 12px; color: #95a5a6;
+  }
+  .growth-mgr-item .bases-list {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;
+  }
+  .base-chip {
+    background: #ecf0f1; color: #2c3e50;
+    padding: 3px 10px; border-radius: 12px; font-size: 12px;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .base-chip .chip-del {
+    cursor: pointer; color: #95a5a6;
+    font-weight: bold; font-size: 14px; line-height: 1;
+  }
+  .base-chip .chip-del:hover { color: #e74c3c; }
+  .growth-mgr-item .actions {
+    display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap;
+  }
+
+  /* 筛选器标签 */
+  .filter-chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 12px; cursor: pointer;
+    background: #fff; padding: 2px 6px; border-radius: 4px;
+    border: 1px solid #eee;
+    user-select: none;
+  }
+  .filter-chip:hover { background: #eef1f6; }
+  .filter-chip input[type=checkbox] { cursor: pointer; }
+
+  /* ============ 表格视图 ============ */
+  .tv-toolbar {
+    display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+    padding: 10px 0; font-size: 13px;
+  }
+  .tv-toolbar select { font-size: 13px; padding: 4px 6px; max-width: 220px; }
+  .tv-table-wrap {
+    overflow: auto; max-height: calc(100vh - 240px);
+    border: 1px solid #dfe5ec; border-radius: 8px; background: white;
+  }
+  .tv-table { border-collapse: collapse; font-size: 12px; }
+  .tv-table th {
+    position: sticky; top: 0; z-index: 2;
+    background: #eaf2fb; color: #2c3e50; font-weight: bold;
+    padding: 8px 10px; border: 1px solid #d5e0ec;
+    white-space: nowrap; cursor: pointer; user-select: none;
+  }
+  .tv-table th:hover { background: #d9e8f7; }
+  .tv-table td {
+    padding: 6px 10px; border: 1px solid #edf1f6;
+    white-space: nowrap; max-width: 260px; overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tv-table tr:nth-child(even) td { background: #fafbfd; }
+  .tv-table tr:hover td { background: #f0f7ff; }
+  .tv-table td.tv-na { color: #c3ccd4; }
+  .tv-table td.tv-id { font-weight: bold; color: #3498db; }
+  .tv-col-group { margin-bottom: 10px; }
+  .tv-col-group h4 {
+    margin: 8px 0 4px; font-size: 13px; color: #2c3e50;
+    border-bottom: 1px solid #eef1f6; padding-bottom: 4px;
+  }
+  .tv-col-item {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 12px; padding: 3px 8px; margin: 2px;
+    border: 1px solid #e0e6ec; border-radius: 4px; cursor: pointer;
+    background: #fafbfc;
+  }
+  .tv-col-item:hover { border-color: #3498db; }
+  .tv-tpl-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 14px; margin-top: 10px;
+  }
+  .tv-tpl-card {
+    border: 1px solid #e0e6ec; border-radius: 8px; overflow: hidden;
+    background: #fafbfc;
+  }
+  .tv-tpl-card img {
+    width: 100%; display: block; background: white;
+    border-bottom: 1px solid #eef1f6;
+  }
+  .tv-tpl-card .tv-tpl-body { padding: 8px 10px; }
+  .tv-tpl-card .tv-tpl-name { font-weight: bold; font-size: 13px; color: #2c3e50; }
+  .tv-tpl-card .tv-tpl-meta { font-size: 11px; color: #95a5a6; margin: 4px 0 8px; }
+  .tv-tpl-card .tv-tpl-actions { display: flex; gap: 8px; }
+  /* 冻结列（横向滚动时钉在左侧） */
+  .tv-table td.tv-frozen { position: sticky; z-index: 1; background: #fff; }
+  .tv-table tr:nth-child(even) td.tv-frozen { background: #fafbfd; }
+  .tv-table tr:hover td.tv-frozen { background: #f0f7ff; }
+  .tv-table th.tv-frozen { position: sticky; z-index: 3; }
+  .tv-table .tv-last-frozen { box-shadow: 3px 0 5px rgba(0,0,0,0.10); }
+</style>
+<base target="_blank">
+</head>
+<body>
+
+<header>
+  <h1>🧪 CVD 实验数据管理系统</h1>
+  <div>
+    <button class="btn btn-ghost" id="viewToggleBtn" onclick="toggleViewMode()">📋 表格视图</button>
+    <button class="btn btn-ghost" onclick="refreshAll()">🔄 刷新</button>
+    <button class="btn btn-ghost" onclick="openTemplateManager()">模板管理</button>
+    <button class="btn btn-ghost" onclick="openGrowthManager()">⚙️ 生长参数管理</button>
+    <button class="btn btn-warn" onclick="openEventsModal()">📝 事件记录</button>
+    <button class="btn btn-primary" onclick="openBatchSemImport()">🖼 批量导入SEM图片</button>
+    <button class="btn btn-success" onclick="openBaseForm()">+ 新建基底</button>
+  </div>
+</header>
+
+<!-- 新的高级筛选工具栏 -->
+<div class="toolbar" style="flex-direction:column; align-items:flex-start; padding:12px 24px; gap:8px;">
+  <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; width:100%;">
+    <span style="font-weight:bold;color:#2c3e50;">🔍 筛选：</span>
+    <span id="countInfo" style="font-size:13px; color:#7f8c8d; margin-left: 10px;">正在加载...</span>
+    
+    <div style="display:flex; align-items:center; gap:4px;">
+      <span style="font-size:13px;">模板分组</span>
+      <div id="filterTemplateContainer" style="display:flex; flex-wrap:wrap; gap:4px; max-height:60px; overflow-y:auto; border:1px solid #ddd; padding:4px; border-radius:4px; max-width:300px; background:white;"></div>
+    </div>
+
+    <div style="display:flex; align-items:center; gap:4px;">
+      <span style="font-size:13px;">生长设备</span>
+      <div id="filterDeviceContainer" style="display:flex; flex-wrap:wrap; gap:4px; max-height:60px; overflow-y:auto; border:1px solid #ddd; padding:4px; border-radius:4px; max-width:300px; background:white;"></div>
+    </div>
+
+    <div style="display:flex; align-items:center; gap:4px;">
+      <span style="font-size:13px;">生长日期</span>
+      <div id="filterDateContainer" style="display:flex; flex-wrap:wrap; gap:4px; align-items:center;">
+        <input type="date" id="filterDateStart" style="font-size:12px; padding:2px 4px;" title="起始日期">
+        <span style="font-size:12px;">至</span>
+        <input type="date" id="filterDateEnd" style="font-size:12px; padding:2px 4px;" title="结束日期">
+        <button class="btn btn-ghost btn-xs" onclick="document.getElementById('filterDateStart').value=''; document.getElementById('filterDateEnd').value=''; renderCards();">清除</button>
+      </div>
+    </div>
+    
+    <button class="btn btn-ghost btn-xs" style="margin-left:auto; color:#e74c3c;" onclick="resetAllFilters()">清空所有筛选</button>
+  </div>
+
+  <div style="display:flex; gap:12px; align-items:flex-start; flex-wrap:wrap; width:100%; margin-top:4px;">
+    <div style="display:flex; align-items:center; gap:4px;">
+      <span style="font-size:13px;">高级字段</span>
+      <select id="advFieldSelect" style="font-size:13px; padding:4px;" onchange="renderAdvancedFilterOptions()">
+        <option value="">（选择字段）</option>
+      </select>
+    </div>
+    <div id="advValueContainer" style="flex:1; display:flex; flex-wrap:wrap; gap:4px; min-height:30px; align-items:center; background:#fafbfc; border:1px solid #eee; padding:4px 8px; border-radius:6px;">
+      <span style="color:#95a5a6;font-size:12px;">请先选择字段...</span>
+    </div>
+  </div>
+</div>
+
+<div class="cards" id="cardsContainer"></div>
+
+<!-- 表格视图 -->
+<div id="tableViewContainer" style="display:none; padding: 0 24px 24px;">
+  <div class="tv-toolbar">
+    <button class="btn btn-primary btn-sm" onclick="openColumnSelector()">⚙ 选择显示字段</button>
+    <label style="font-size:12px;display:flex;align-items:center;gap:4px;cursor:pointer" title="横向滚动时编号列保持可见">
+      <input type="checkbox" id="tvFreezeId" onchange="toggleFreezeId(this.checked)"> 冻结编号列
+    </label>
+    <button class="btn btn-ghost btn-sm" onclick="openFrozenColsSelector()">📌 选择冻结列</button>
+    <button class="btn btn-ghost btn-sm" onclick="openSaveTableTemplate()">💾 保存为字段模板</button>
+    <button class="btn btn-ghost btn-sm" onclick="openTableTemplateManager()">📁 字段模板管理</button>
+    <span style="color:#7f8c8d">快速切换模板：</span>
+    <select id="tvQuickTpl" onchange="applyTableTemplate(this.value)"></select>
+    <span id="tvColInfo" style="color:#95a5a6;font-size:12px;"></span>
+  </div>
+  <div class="tv-table-wrap" id="tvTableWrap"></div>
+  <div style="font-size:12px;color:#95a5a6;margin-top:6px">
+    💡 点击表头可排序；点击行可打开该基底的编辑窗口；显示为「—」的单元格表示该字段在此条件下不适用（如未选离子注入时的剂量/能量）。
+  </div>
+</div>
+
+<!-- 表格视图：字段选择弹窗 -->
+<div class="modal-mask" id="columnSelectorModalMask">
+  <div class="modal modal-lg">
+    <h2>选择显示字段</h2>
+    <div style="display:flex;gap:10px;margin-bottom:8px">
+      <button class="btn btn-ghost btn-sm" onclick="setAllTableCols(true)">全选</button>
+      <button class="btn btn-ghost btn-sm" onclick="setAllTableCols(false)">全不选</button>
+      <button class="btn btn-ghost btn-sm" onclick="resetTableColsDefault()">恢复默认（全部字段）</button>
+      <span style="margin-left:auto;font-size:12px;color:#95a5a6">勾选后立即生效，自动保存</span>
+    </div>
+    <div id="columnSelectorBody" style="max-height:55vh;overflow-y:auto"></div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="closeColumnSelector()">完成</button>
+    </div>
+  </div>
+</div>
+
+<!-- 表格视图：冻结列选择弹窗 -->
+<div class="modal-mask" id="frozenColsModalMask">
+  <div class="modal">
+    <h2>选择冻结列</h2>
+    <p style="font-size:12px;color:#7f8c8d">被冻结的列在表格横向滚动时始终钉在左侧。可勾选任意多个当前显示的列。</p>
+    <div id="frozenColsBody" style="max-height:50vh;overflow-y:auto"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="clearFrozenCols()">全部取消冻结</button>
+      <button class="btn btn-primary" onclick="document.getElementById('frozenColsModalMask').classList.remove('show')">完成</button>
+    </div>
+  </div>
+</div>
+
+<!-- 表格视图：保存字段模板弹窗 -->
+<div class="modal-mask" id="saveTableTplModalMask">
+  <div class="modal">
+    <h2>保存为字段模板</h2>
+    <div class="form-group">
+      <label>模板名称</label>
+      <input id="tableTplName" type="text" placeholder="例如：SEM统计常用字段">
+    </div>
+    <div class="form-group">
+      <label>预览图（根据当前显示字段自动生成）</label>
+      <img id="tableTplPreview" src="" alt="预览" style="width:100%;border:1px solid #e0e6ec;border-radius:6px">
+      <div id="tableTplSaveInfo" style="font-size:12px;color:#95a5a6;margin-top:4px"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="document.getElementById('saveTableTplModalMask').classList.remove('show')">取消</button>
+      <button class="btn btn-primary" onclick="confirmSaveTableTemplate()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 表格视图：字段模板管理弹窗 -->
+<div class="modal-mask" id="tableTplManagerModalMask">
+  <div class="modal modal-lg">
+    <h2>字段模板管理</h2>
+    <div id="tableTplManagerBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="document.getElementById('tableTplManagerModalMask').classList.remove('show')">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 基底编辑模态框 -->
+<div class="modal-mask" id="baseModalMask">
+  <div class="modal">
+    <h2 id="baseModalTitle">新建基底</h2>
+    <div class="form-row">
+      <div class="form-group">
+        <label>基底编号（留空自动生成）</label>
+        <input id="f_编号" placeholder="如 S001，留空则自动">
+      </div>
+      <div class="form-group">
+        <label>从模板填充</label>
+        <select id="f_模板" onchange="applyTemplate()">
+          <option value="">（不使用模板）</option>
+        </select>
+      </div>
+    </div>
+    <div class="section-title">板块一 · 基底信息</div>
+    <div id="section1Container"></div>
+    <div class="section-title">板块二 · 基底处理</div>
+    <div id="section2Container"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeBaseForm()">取消</button>
+      <button class="btn btn-primary" onclick="saveAsTemplate()">保存为新模板</button>
+      <button class="btn btn-warn" onclick="openUpdateTemplateModal()">更新已有模板</button>
+      <button class="btn btn-success" onclick="saveBase()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 生长实验编辑模态框 -->
+<div class="modal-mask" id="growthModalMask">
+  <div class="modal">
+    <h2 id="growthModalTitle">新建生长实验</h2>
+    <div class="form-row">
+      <div class="form-group">
+        <label>从已有生长实验复制板块三信息</label>
+        <select id="f_复制生长" onchange="copyFromGrowth()">
+          <option value="">（不复制）</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group" style="flex:1 1 100%">
+        <label>参与基底（勾选本次生长用到的基底；已有生长的基底不可选）</label>
+        <div id="baseChecklist" class="base-checklist"></div>
+      </div>
+    </div>
+    <div class="section-title">板块三 · 生长程序</div>
+    <div id="section3Container"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeGrowthForm()">取消</button>
+      <button class="btn btn-primary" onclick="saveGrowth()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 生长结果编辑模态框 -->
+<div class="modal-mask" id="resultModalMask">
+  <div class="modal">
+    <h2 id="resultModalTitle">填写生长结果</h2>
+    <div class="section-title">板块四 · 生长结果（文本部分）</div>
+    <div id="section4Container"></div>
+    <p style="color:#7f8c8d;font-size:12px;margin-top:12px">
+      💡 文件（Raman/SEM/AFM 数据、处理文件、图片）通过卡片上的"上传"按钮管理，
+      填写完文本字段后点击"保存"即可。<br>
+      💡 每张图片的"覆盖度/基底管顺直性/飞行管情况/密度"需要在看图器里单独填写（点击缩略图进入）。
+    </p>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeResultForm()">取消</button>
+      <button class="btn btn-primary" onclick="saveResult()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 模板管理模态框 -->
+<div class="modal-mask" id="templateModalMask">
+  <div class="modal">
+    <h2>模板管理</h2>
+    <div id="templateList"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeTemplateManager()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 生长参数管理模态框 -->
+<div class="modal-mask" id="growthManagerModalMask">
+  <div class="modal modal-lg">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h2 style="margin:0">⚙️ 生长参数编号管理</h2>
+    </div>
+    <p style="font-size:12px;color:#7f8c8d;margin-top:0">
+      💡 这里只管理"编号和基底绑定关系"，不修改具体生长参数。<br>
+      💡 一个基底只能属于一个生长参数。改绑时会自动从原生长参数移除。<br>
+      💡 删除某个生长参数后，下次新建按当前最大编号 +1。<br>
+      💡 编号格式必须为 G + 数字（如 G001）。
+    </p>
+    <div id="growthManagerContainer"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeGrowthManager()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 改绑基底弹窗 -->
+<div class="modal-mask" id="reassignModalMask">
+  <div class="modal">
+    <h2 id="reassignTitle">改绑基底</h2>
+    <p style="font-size:12px;color:#7f8c8d;margin-top:0" id="reassignHint">
+      💡 勾选属于该生长参数的基底。已被其他生长参数占用的基底会显示提示，勾选后会自动从原生长参数移除。
+    </p>
+    <div id="reassignChecklist" class="base-checklist" style="max-height:400px"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeReassignModal()">取消</button>
+      <button class="btn btn-primary" onclick="confirmReassign()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 改名弹窗 -->
+<div class="modal-mask" id="renameModalMask">
+  <div class="modal modal-sm">
+    <h2>修改生长参数编号</h2>
+    <div class="form-group">
+      <label>原编号</label>
+      <input id="renameOldId" disabled>
+    </div>
+    <div class="form-group">
+      <label>新编号</label>
+      <input id="renameNewId" placeholder="如 G001，格式必须为 G + 数字" onkeydown="if(event.key==='Enter')confirmRename()">
+    </div>
+    <div style="font-size:12px;color:#e74c3c;margin-top:4px" id="renameError"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeRenameModal()">取消</button>
+      <button class="btn btn-primary" onclick="confirmRename()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 输入模板名称的弹窗 -->
+<div class="modal-mask" id="templateNameModalMask">
+  <div class="modal modal-sm">
+    <h2>保存为新模板</h2>
+    <div class="form-group">
+      <label>模板名称</label>
+      <input id="templateNameInput" placeholder="如：α-Al2O3-科晶-4mm×6mm" onkeydown="if(event.key==='Enter')confirmSaveAsTemplate()">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeTemplateNameModal()">取消</button>
+      <button class="btn btn-primary" onclick="confirmSaveAsTemplate()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 选择要更新的模板弹窗 -->
+<div class="modal-mask" id="updateTemplateModalMask">
+  <div class="modal modal-sm">
+    <h2>更新已有模板</h2>
+    <div class="form-group">
+      <label>选择要覆盖的模板</label>
+      <select id="updateTemplateSelect"></select>
+    </div>
+    <p style="color:#e74c3c;font-size:13px">⚠ 该操作会用当前表单内容覆盖所选模板，不可撤销。</p>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeUpdateTemplateModal()">取消</button>
+      <button class="btn btn-warn" onclick="confirmUpdateTemplate()">确认覆盖</button>
+    </div>
+  </div>
+</div>
+
+<!-- 上传冲突弹窗 -->
+<div class="modal-mask" id="conflictModalMask">
+  <div class="modal modal-sm">
+    <h2>文件同名冲突</h2>
+    <p>以下文件已存在：</p>
+    <ul id="conflictList" style="font-size:13px;color:#2c3e50;max-height:200px;overflow-y:auto"></ul>
+    <p style="font-size:13px;color:#7f8c8d">请选择处理方式：</p>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeConflictModal()">取消上传</button>
+      <button class="btn btn-warn" onclick="resolveConflict('timestamp')">新文件加时间戳</button>
+      <button class="btn btn-danger" onclick="resolveConflict('overwrite')">覆盖旧文件（旧版自动归档）</button>
+    </div>
+  </div>
+</div>
+
+<!-- 添加自定义选项弹窗 -->
+<!-- 编辑日志弹窗 -->
+<div class="modal-mask" id="historyModalMask" style="z-index:3500">
+  <div class="modal modal-lg">
+    <h2 id="historyTitle">编辑日志</h2>
+    <div id="historyBody" style="max-height:60vh;overflow-y:auto"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="document.getElementById('historyModalMask').classList.remove('show')">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 编辑模板内容弹窗 -->
+<div class="modal-mask" id="editTemplateModalMask">
+  <div class="modal modal-lg">
+    <h2 id="editTemplateTitle">编辑模板内容</h2>
+    <div id="editTplS1"></div>
+    <div id="editTplS2"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeEditTemplate()">退出</button>
+      <button class="btn btn-primary" onclick="showEditTplSaveOptions(false)">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 模板保存方式选择弹窗 -->
+<div class="modal-mask" id="editTplSaveModalMask" style="z-index:3000">
+  <div class="modal modal-sm">
+    <h2>保存模板</h2>
+    <p id="editTplSaveTip" style="font-size:13px;color:#7f8c8d"></p>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button class="btn btn-primary" onclick="saveEditTemplate('keep')">保存（不更改已建立的样品信息）</button>
+      <button class="btn btn-warn" onclick="saveEditTemplate('all')">保存并同步所有已建立样品（全部信息）</button>
+      <button class="btn btn-warn" onclick="saveEditTemplate('noRemark')">保存并同步所有已建立样品（不包括备注）</button>
+      <button class="btn btn-danger" id="editTplDiscardBtn" onclick="saveEditTemplate('discard')">不保存，直接退出</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('editTplSaveModalMask').classList.remove('show')">继续编辑</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="addOptionModalMask">
+  <div class="modal modal-sm">
+    <h2>添加自定义选项</h2>
+    <div class="form-group">
+      <label>为"<span id="addOptionFieldName"></span>"添加一个新选项</label>
+      <input id="addOptionInput" placeholder="输入新选项内容" onkeydown="if(event.key==='Enter')confirmAddOption()">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeAddOptionModal()">取消</button>
+      <button class="btn btn-primary" onclick="confirmAddOption()">添加</button>
+    </div>
+  </div>
+</div>
+
+<!-- 事件列表弹窗 -->
+<div class="modal-mask" id="eventsModalMask">
+  <div class="modal modal-lg">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h2 style="margin:0">📝 事件记录</h2>
+      <button class="btn btn-success btn-sm" onclick="openEventForm()">+ 新建事件</button>
+    </div>
+    <div id="eventsListContainer"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeEventsModal()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 事件编辑弹窗 -->
+<div class="modal-mask" id="eventFormModalMask">
+  <div class="modal">
+    <h2 id="eventFormTitle">新建事件</h2>
+    <div class="section-title">事件类型</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>事件类型</label>
+        <select id="ev_事件类型" onchange="onEventTypeChange()">
+          <option value="">（请选择）</option>
+          <option value="更换乙醇并清洁乙醇罐">更换乙醇并清洁乙醇罐</option>
+          <option value="异常">异常</option>
+          <option value="其他">其他…</option>
+        </select>
+      </div>
+      <div class="form-group" id="ev_自定义类型_wrap" style="display:none">
+        <label>自定义事件类型</label>
+        <input id="ev_自定义类型" placeholder="请输入事件类型">
+      </div>
+    </div>
+
+    <div id="ev_changeFields" style="display:none">
+      <div class="section-title">更换乙醇信息</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>炉子</label>
+          <select id="ev_炉子">
+            <option value="">（不填）</option>
+            <option value="小喷淋炉">小喷淋炉</option>
+            <option value="水平炉-304西面上">水平炉-304西面上</option>
+            <option value="水平炉-304西面下">水平炉-304西面下</option>
+            <option value="水平炉-304北面上">水平炉-304北面上</option>
+            <option value="水平炉-304北面下">水平炉-304北面下</option>
+            <option value="__other__">其他…</option>
+          </select>
+          <input id="ev_炉子_custom" placeholder="请输入自定义值" style="margin-top:6px;display:none">
+        </div>
+      </div>
+
+      <div class="section-title">乙醇状态</div>
+      <div class="form-group" style="margin-bottom:12px">
+        <label>更换前乙醇状态</label>
+        <input id="ev_更换前乙醇状态" placeholder="请输入文本">
+      </div>
+      <div class="form-group" style="margin-bottom:12px">
+        <label>更换前乙醇状态图片（可多张）</label>
+        <div id="ev_更换前乙醇状态图片_preview"></div>
+        <div class="upload-row" style="margin-top:6px">
+          <button type="button" class="upload-btn" onclick="triggerEventImgUpload('更换前乙醇状态图片')">+ 上传图片</button>
+          <div class="drop-zone" id="ev_drop_更换前乙醇状态图片" data-field="更换前乙醇状态图片">📥 拖拽图片到此</div>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:12px">
+        <label>更换后乙醇状态</label>
+        <input id="ev_更换后乙醇状态" placeholder="请输入文本">
+      </div>
+      <div class="form-group" style="margin-bottom:12px">
+        <label>更换后乙醇状态图片（可多张）</label>
+        <div id="ev_更换后乙醇状态图片_preview"></div>
+        <div class="upload-row" style="margin-top:6px">
+          <button type="button" class="upload-btn" onclick="triggerEventImgUpload('更换后乙醇状态图片')">+ 上传图片</button>
+          <div class="drop-zone" id="ev_drop_更换后乙醇状态图片" data-field="更换后乙醇状态图片">📥 拖拽图片到此</div>
+        </div>
+      </div>
+
+      <div class="section-title">试剂信息</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>更换乙醇试剂厂家</label>
+          <input id="ev_更换乙醇试剂厂家">
+        </div>
+        <div class="form-group">
+          <label>乙醇试剂状态</label>
+          <select id="ev_乙醇试剂状态" onchange="onReagentStatusChange()">
+            <option value="">（不填）</option>
+            <option value="新开封">新开封</option>
+            <option value="已开封，知晓开封日期">已开封，知晓开封日期</option>
+            <option value="已开封，不知开封日期">已开封，不知开封日期</option>
+            <option value="__other__">其他…</option>
+          </select>
+          <input id="ev_乙醇试剂状态_custom" placeholder="请输入自定义值" style="margin-top:6px;display:none" onchange="onReagentStatusChange()">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>购买日期</label>
+          <input id="ev_购买日期" type="date">
+          <div class="quick-btns">
+            <button type="button" class="quick-btn" onclick="setEvDate('购买日期','today')">今天</button>
+            <button type="button" class="quick-btn" onclick="setEvDate('购买日期','yesterday')">昨天</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>到货日期</label>
+          <input id="ev_到货日期" type="date">
+          <div class="quick-btns">
+            <button type="button" class="quick-btn" onclick="setEvDate('到货日期','today')">今天</button>
+            <button type="button" class="quick-btn" onclick="setEvDate('到货日期','yesterday')">昨天</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>到货时间</label>
+          <input id="ev_到货时间" type="time">
+          <div class="quick-btns">
+            <button type="button" class="quick-btn" onclick="setEvTime('到货时间','minus10')">10分钟前</button>
+            <button type="button" class="quick-btn" onclick="setEvTime('到货时间','minus30')">30分钟前</button>
+          </div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>开封日期</label>
+          <input id="ev_开封日期" type="date" disabled>
+          <div class="quick-btns">
+            <button type="button" class="quick-btn" id="ev_开封日期_today" onclick="setEvDate('开封日期','today')" disabled>今天</button>
+            <button type="button" class="quick-btn" id="ev_开封日期_yesterday" onclick="setEvDate('开封日期','yesterday')" disabled>昨天</button>
+          </div>
+          <div class="rule-hint" id="ev_开封日期_hint"></div>
+        </div>
+        <div class="form-group">
+          <label>纯度等级</label>
+          <select id="ev_纯度等级">
+            <option value="">（不填）</option>
+            <option value="三级 化学纯 CP（Chemical Pure） 纯度较低，适用于一般化学实验、教学实验">三级 化学纯 CP（Chemical Pure） 纯度较低，适用于一般化学实验、教学实验</option>
+            <option value="二级 分析纯 AR（Analytical Reagent） 纯度较高，适用于一般分析实验，是最常用的等级">二级 分析纯 AR（Analytical Reagent） 纯度较高，适用于一般分析实验，是最常用的等级</option>
+            <option value="一级 优级纯 GR（Guaranteed Reagent） 纯度很高，适用于精密分析和科研实验">一级 优级纯 GR（Guaranteed Reagent） 纯度很高，适用于精密分析和科研实验</option>
+            <option value="基准 基准试剂 PT（Primary Reagent） 用于标定标准溶液，纯度极高，杂质含量已知且极低">基准 基准试剂 PT（Primary Reagent） 用于标定标准溶液，纯度极高，杂质含量已知且极低</option>
+            <option value="光谱 光谱纯 SP（Spectrum Pure） 适用于光谱分析，杂质含量极低">光谱 光谱纯 SP（Spectrum Pure） 适用于光谱分析，杂质含量极低</option>
+            <option value="高纯 高纯试剂 UP（Ultra Pure） / HP（High Pure） 杂质含量在 ppb 甚至 ppt 级别">高纯 高纯试剂 UP（Ultra Pure） / HP（High Pure） 杂质含量在 ppb 甚至 ppt 级别</option>
+            <option value="超纯 超纯试剂 UP-S / MOS 级 适用于半导体、微电子等领域">超纯 超纯试剂 UP-S / MOS 级 适用于半导体、微电子等领域</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:12px">
+        <label>更换试剂图片（可多张）</label>
+        <div id="ev_更换试剂图片_preview"></div>
+        <div class="upload-row" style="margin-top:6px">
+          <button type="button" class="upload-btn" onclick="triggerEventImgUpload('更换试剂图片')">+ 上传图片</button>
+          <div class="drop-zone" id="ev_drop_更换试剂图片" data-field="更换试剂图片">📥 拖拽图片到此</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">事件信息</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>事件日期</label>
+        <input id="ev_事件日期" type="date" onchange="onEventDateChange()">
+        <div class="quick-btns">
+          <button type="button" class="quick-btn" onclick="setEvDate('事件日期','today')">今天</button>
+          <button type="button" class="quick-btn" onclick="setEvDate('事件日期','yesterday')">昨天</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>事件时间</label>
+        <input id="ev_事件时间" type="time">
+        <div class="quick-btns">
+          <button type="button" class="quick-btn" onclick="setEvTime('事件时间','minus10')">10分钟前</button>
+          <button type="button" class="quick-btn" onclick="setEvTime('事件时间','minus30')">30分钟前</button>
+        </div>
+      </div>
+    </div>
+    <div class="form-group" style="margin-bottom:12px">
+      <label>事件描述</label>
+      <textarea id="ev_事件描述"></textarea>
+    </div>
+    <div class="form-group" style="margin-bottom:12px">
+      <label>备注</label>
+      <textarea id="ev_备注"></textarea>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeEventForm()">取消</button>
+      <button class="btn btn-primary" onclick="saveEvent()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 事件详情弹窗 -->
+<div class="modal-mask" id="eventDetailModalMask">
+  <div class="modal">
+    <h2 id="eventDetailTitle">事件详情</h2>
+    <div id="eventDetailContent"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeEventDetail()">关闭</button>
+      <button class="btn btn-primary" onclick="editEventFromDetail()">编辑</button>
+    </div>
+  </div>
+</div>
+
+<!-- 图片查看器 -->
+<div class="image-viewer-mask" id="imageViewerMask">
+  <div class="image-viewer-layout">
+    <div class="image-viewer-left">
+      <img id="imageViewerImg" src="" alt="">
+      <div class="image-viewer-bar">
+        <button onclick="viewerPrev()">◀ 上一张</button>
+        <span id="imageViewerInfo">-</span>
+        <button onclick="viewerNext()">下一张 ▶</button>
+        <button onclick="closeImageViewer()" style="background:#e74c3c">关闭 (ESC)</button>
+        <span style="font-size:11px;color:#7f8c8d">双击放大 · 按住拖动 · Ctrl+滚轮缩放 · 右键复位</span>
+      </div>
+    </div>
+    <div class="image-viewer-right" id="imageViewerRight">
+      <h3 id="imageViewerRightTitle">图片标注（独立于基底）</h3>
+      <div id="ivFieldsContainer"></div>
+      <div class="iv-save-status" id="ivSaveStatus"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 隐藏的上传输入 -->
+<input type="file" id="fileInputSingle" style="display:none" multiple>
+<input type="file" id="fileInputFolder" style="display:none" webkitdirectory directory multiple>
+<input type="file" id="eventImgInput" style="display:none" accept="image/*" multiple>
+<input type="file" id="batchSemInput" style="display:none" accept="image/*" multiple>
+
+<!-- 批量导入SEM图片弹窗 -->
+<div class="modal-mask" id="batchSemModalMask">
+  <div class="modal modal-lg">
+    <h2>批量导入 SEM 图片</h2>
+    <div style="font-size:12px;color:#7f8c8d;margin-bottom:8px">
+      按文件名前 1~4 位数字识别样品编号（如「898 M1.png」→ S898，「1234-xxx.png」→ S1234），数字后需以空格或 - 分隔；同名文件自动跳过，不会重复导入。
+    </div>
+    <div id="batchSemSummary" style="max-height:45vh;overflow-y:auto"></div>
+    <div id="batchSemProgress" style="font-size:13px;color:#3498db;margin-top:8px;min-height:18px"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="batchSemCancelBtn" onclick="closeBatchSemImport()">取消</button>
+      <button class="btn btn-primary" id="batchSemStartBtn" onclick="startBatchSemImport()">开始导入</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// 字段定义
+// ============================================================
+const OPTIONS = {
+  '基底类型': ['α-氧化铝', '石英', '硅'],
+  '基底品牌': ['科晶', '皓睿', '研化'],
+  '斜切方向': ['A面', 'A-M', 'A-C', 'A-MC45'],
+  '定位边': ['M向', 'C向'],
+  '划片处理方式': ['电子学院-晶圆划片机', '化学院-激光划刻'],
+  '定向方向': ['长边定向', '短边定向'],
+  '处理过程': ['加载前不退火', '加载前退火'],
+  '加载前清洗方法': ['纯水-丙酮-乙醇-纯水', '纯水-Extra MA 02-纯水'],
+  '加载前退火氛围': ['空气-304无催化剂', '空气-304有催化剂'],
+  '加载前退火其他处理': ['常规', '限域'],
+  '催化剂加载方式': ['离子注入', '旋涂', '滴涂'],
+  '加载后清洗方法': ['纯水-丙酮-乙醇-纯水', '纯水-Extra MA 02-纯水'],
+  '加载后退火氛围': ['空气-304无催化剂', '空气-304有催化剂'],
+  '加载后退火其他处理': ['常规', '限域'],
+  'CVD设备': ['小喷淋炉', '水平炉-304西面上', '水平炉-304西面下', '水平炉-304北面上', '水平炉-304北面下'],
+  '喷淋': ['持续', '脉冲'],
+  '生长模式': ['调压模式', '常压模式'],
+  '管路选择': ['A路', 'B路', 'A+B路'],
+  '清洗': ['生长前1次-生长后1次', '生长后1次'],
+  '基底尺寸': ['4 mm*6 mm', '1英寸晶圆', '4 cm晶圆', '2英寸晶圆'],
+  'SEM表征策略': ['随机取样', '人工判断最密处'],
+  '摆放位置': [],
+  '基底管顺直性': ['最理想', '最理想但有变道', '最理想但末端拐弯', '低倍直但高倍有轻微抖动', '高倍明显抖动', '完全杂乱'],
+  '飞行管情况': ['无或极少', '较少', '与基底管1:1', '很多'],
+};
+
+const POSITION_SPRAY = ['里', '外', '左', '右'];
+const POSITION_HORIZONTAL = ['左', '右', '左前', '左后', '右前', '右后'];
+
+let customOptions = {};
+
+function getOptionsFor(fieldName, dataObj) {
+  const baseOpts = (() => {
+    if (fieldName === '摆放位置') {
+      const dev = dataObj?.['CVD设备'];
+      if (dev === '小喷淋炉') return POSITION_SPRAY.slice();
+      if (dev) return POSITION_HORIZONTAL.slice();
+      return [];
+    }
+    return (OPTIONS[fieldName] || []).slice();
+  })();
+  const extras = customOptions[fieldName] || [];
+  for (const e of extras) {
+    if (!baseOpts.includes(e)) baseOpts.push(e);
+  }
+  return baseOpts;
+}
+
+const SECTION1 = [
+  { name: '基底类型', type: 'select' },
+  { name: '基底品牌', type: 'select' },
+  { name: '批次', type: 'text' },
+  { name: '批号', type: 'text', label: '晶圆号（这一批中您使用的第几片）' },
+  { name: '斜切方向', type: 'select' },
+  { name: '斜切角度', type: 'number', unit: '°' },
+  { name: '定位边', type: 'select' },
+];
+
+const SECTION2 = [
+  { name: '划片处理方式', type: 'select' },
+  { name: '划片日期', type: 'date' },
+  { name: '定向方向', type: 'select' },
+  { name: '处理过程', type: 'select' },
+  { name: '加载前清洗方法', type: 'select', dep: { '处理过程': '加载前退火' } },
+  { name: '加载前清洗日期', type: 'date', dep: { '处理过程': '加载前退火' } },
+  { name: '加载前退火氛围', type: 'select', dep: { '处理过程': '加载前退火' } },
+  { name: '加载前退火温度', type: 'number', unit: '℃', dep: { '处理过程': '加载前退火' } },
+  { name: '加载前退火升温时长', type: 'number', unit: 'h', dep: { '处理过程': '加载前退火' } },
+  { name: '加载前退火恒温时长', type: 'number', unit: 'h', dep: { '处理过程': '加载前退火' } },
+  { name: '加载前退火降温时长', type: 'number', unit: 'h', dep: { '处理过程': '加载前退火' } },
+  { name: '加载前退火开始日期', type: 'date', dep: { '处理过程': '加载前退火' } },
+  { name: '加载前退火取出日期', type: 'date', dep: { '处理过程': '加载前退火' } },
+  { name: '加载前退火其他处理', type: 'select', dep: { '处理过程': '加载前退火' } },
+  { name: '催化剂加载方式', type: 'select' },
+  { name: '催化剂元素', type: 'text' },
+  { name: '剂量', type: 'text', dep: { '催化剂加载方式': '离子注入' } },
+  { name: '能量', type: 'number', unit: 'keV', dep: { '催化剂加载方式': '离子注入' } },
+  { name: '注入日期', type: 'date', dep: { '催化剂加载方式': '离子注入' } },
+  { name: '溶液浓度', type: 'number', unit: 'mMol', dep: { '催化剂加载方式': ['旋涂', '滴涂'] } },
+  { name: '滴液体积', type: 'number', unit: 'μL', dep: { '催化剂加载方式': ['旋涂', '滴涂'] } },
+  { name: '旋涂参数', type: 'text', dep: { '催化剂加载方式': '旋涂' } },
+  { name: '旋涂日期', type: 'date', dep: { '催化剂加载方式': '旋涂' } },
+  { name: '滴涂日期', type: 'date', dep: { '催化剂加载方式': '滴涂' } },
+  { name: '加载后清洗方法', type: 'select' },
+  { name: '加载后清洗日期', type: 'date' },
+  { name: '加载后退火氛围', type: 'select' },
+  { name: '加载后退火温度', type: 'number', unit: '℃' },
+  { name: '加载后退火升温时长', type: 'number', unit: 'h' },
+  { name: '加载后退火恒温时长', type: 'number', unit: 'h' },
+  { name: '加载后退火降温时长', type: 'number', unit: 'h' },
+  { name: '加载后退火开始日期', type: 'date' },
+  { name: '加载后退火取出日期', type: 'date' },
+  { name: '加载后退火其他处理', type: 'select' },
+  { name: '分拆日期', type: 'date' },
+  { name: '备注', type: 'textarea' },
+];
+
+const SPRAY = ['小喷淋炉'];
+const HORIZONTAL = ['水平炉-304西面上', '水平炉-304西面下', '水平炉-304北面上', '水平炉-304北面下'];
+const ALL_DEV = SPRAY.concat(HORIZONTAL);
+
+const SECTION3_GROWTH_PARAMS = [
+  { name: '操作人', type: 'text' },
+  { name: 'CVD设备', type: 'select' },
+  { name: '升温时长', type: 'number', unit: 'min', dep: { 'CVD设备': ALL_DEV } },
+  { name: '稳定时长', type: 'number', unit: 'min', dep: { 'CVD设备': ALL_DEV } },
+  { name: '稳定时氩气流量', type: 'number', unit: 'sccm', dep: { 'CVD设备': ALL_DEV } },
+  { name: '上温区/低温区', type: 'number', unit: '℃', dep: { 'CVD设备': SPRAY } },
+  { name: '下温区/高温区', type: 'number', unit: '℃', dep: { 'CVD设备': SPRAY } },
+  { name: '压力', type: 'number', unit: 'Pa', dep: { 'CVD设备': SPRAY } },
+  { name: '片距', type: 'number', unit: 'mm', dep: { 'CVD设备': SPRAY } },
+  { name: '喷淋', type: 'select', dep: { 'CVD设备': SPRAY } },
+  { name: '氩气流量', type: 'number', unit: 'sccm', dep: { 'CVD设备': SPRAY } },
+  { name: '温度', type: 'number', unit: '℃', dep: { 'CVD设备': HORIZONTAL } },
+  { name: '预还原时长', type: 'number', unit: 'min', dep: { 'CVD设备': ALL_DEV } },
+  { name: '预还原氩气流量', type: 'number', unit: 'sccm', dep: { 'CVD设备': ALL_DEV } },
+  { name: '预还原氢气流量', type: 'number', unit: 'sccm', dep: { 'CVD设备': ALL_DEV } },
+  { name: '生长时长', type: 'number', unit: 'min', dep: { 'CVD设备': ALL_DEV } },
+  { name: '生长氩气流量', type: 'number', unit: 'sccm', dep: { 'CVD设备': ALL_DEV } },
+  { name: '生长氢气流量', type: 'number', unit: 'sccm', dep: { 'CVD设备': ALL_DEV } },
+  { name: '生长甲烷流量', type: 'number', unit: 'sccm', dep: { 'CVD设备': ALL_DEV } },
+  { name: '生长乙烯流量', type: 'number', unit: 'sccm', dep: { 'CVD设备': ALL_DEV } },
+  { name: '生长乙醇流量', type: 'number', unit: 'sccm', dep: { 'CVD设备': ALL_DEV } },
+  { name: '冷却氩气流量', type: 'number', unit: 'sccm', dep: { 'CVD设备': ALL_DEV } },
+  { name: '冷却氢气流量', type: 'number', unit: 'sccm', dep: { 'CVD设备': ALL_DEV } },
+  { name: '生长模式', type: 'select', dep: { 'CVD设备': SPRAY } },
+  { name: '管路选择', type: 'select', dep: { 'CVD设备': SPRAY } },
+  { name: '清洗', type: 'select', dep: { 'CVD设备': ALL_DEV } },
+  { name: '基底尺寸', type: 'select', dep: { 'CVD设备': ALL_DEV } },
+];
+
+const SECTION3_BASE_EXTRA = [
+  { name: '生长日期', type: 'date', quickBtns: 'date' },
+  { name: '生长开始具体时间', type: 'time', quickBtns: 'time' },
+  { name: '摆放位置', type: 'select' },
+  { name: '生长备注', type: 'textarea' },
+];
+
+const SECTION3 = SECTION3_GROWTH_PARAMS.concat(SECTION3_BASE_EXTRA);
+
+const SECTION4 = [
+  { name: '实验说明', type: 'textarea' },
+  { name: '结果评价', type: 'text' },
+  { name: '实验判断', type: 'text' },
+  { name: '覆盖度', type: 'number', unit: '%', hint: '人工判断' },
+  { name: '基底管顺直性', type: 'select', hint: '人工判断', allowAddOption: true },
+  { name: '飞行管情况', type: 'select', hint: '人工判断', allowAddOption: true },
+  { name: '密度', type: 'number', unit: '根/μm', hint: '人工判断' },
+  { name: 'SEM表征策略', type: 'select' },
+  { name: '备注', type: 'textarea' },
+];
+
+const IMAGE_FIELDS = [
+  { name: '覆盖度', type: 'number', unit: '%' },
+  { name: '基底管顺直性', type: 'select', allowAddOption: true },
+  { name: '飞行管情况', type: 'select', allowAddOption: true },
+  { name: '密度', type: 'number', unit: '根/μm' },
+];
+
+const COPY_SKIP_FIELDS = ['生长日期', '生长开始具体时间', '摆放位置', '生长备注'];
+
+const AGG_FIELDS = [
+  { name: '覆盖度', unit: '%', aggregate: 'concat' },
+  { name: '基底管顺直性', unit: '', aggregate: 'unique' },
+  { name: '飞行管情况', unit: '', aggregate: 'unique' },
+  { name: '密度', unit: '根/μm', aggregate: 'concat' },
+];
+
+const UPLOAD_ACCEPT = {
+  'Raman': ['.txt'],
+  'SEM': ['.txt', '.png', '.jpg', '.jpeg', '.bmp', '.tif', '.tiff', '.gif', '.webp'],
+  'AFM': ['.ibw'],
+};
+const IMG_EXT_LIST = ['.png', '.jpg', '.jpeg', '.bmp', '.tif', '.tiff', '.gif', '.webp'];
+
+const EVENT_IMG_FIELDS = ['更换前乙醇状态图片', '更换后乙醇状态图片', '更换试剂图片'];
+
+// ============================================================
+// 全局状态
+// ============================================================
+let allBases = [];
+let allTemplates = [];
+let allGrowths = [];
+let allResults = [];
+let allScans = {};
+let allImageAnnotations = {};
+let allEvents = [];
+let editingBaseId = null;
+let editingGrowthId = null;
+let editingResultId = null;
+let editingEventId = null;
+let editingGrowthFromBaseId = null;
+let tempEventFolder = null;
+let currentFormData = { 板块一: {}, 板块二: {} };
+let currentGrowthData = { 参与基底编号: [], 板块三: {}, 板块三附加: {} };
+let currentResultData = { 板块四: {} };
+let currentEventData = {};
+let pendingUpload = null;
+let pendingAddOption = { field: '', target: 'section' };
+let viewerImages = [];
+let viewerIndex = 0;
+let viewerCurrentAnnot = {};
+let viewerMode = 'base';
+let eventUploadFieldKey = null;
+let reassignGrowthId = null;
+let renameOldId = null;
+
+// 表格视图状态
+let viewMode = 'cards';            // 'cards' | 'table'
+let lastFilteredBases = [];
+let tableVisibleCols = null;       // Set<string>，null 表示尚未初始化
+let tableSort = null;              // {key, dir: 1|-1}
+let allTableTemplates = [];
+let frozenTableCols = null;        // Set<string>，冻结列；默认冻结编号
+
+// 筛选状态
+let filterTemplates = [];
+let filterDevices = [];
+let filterDateStart = '';
+let filterDateEnd = '';
+let filterAdvField = '';
+let filterAdvValues = [];
+
+// ============================================================
+// 工具
+// ============================================================
+function todayStr() {
+  return fmtDate(new Date()); // 默认今天
+}
+function pad2(n) { return String(n).padStart(2, '0'); }
+function fmtDate(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+function fmtTime(d) { return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; }
+function fmtDateTime(dateStr, timeStr) {
+  if (!dateStr && !timeStr) return '';
+  if (dateStr && timeStr) return `${dateStr} ${timeStr}`;
+  return dateStr || timeStr || '';
+}
+function esc(s) {
+  if (s == null) return '';
+  return String(s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// 附件 URL 使用全局版本号：附件内容不变时浏览器直接走缓存；
+// 只有上传 / 删除 / 移动附件导致内容变化时，才 bump 版本号强制刷新
+let attachVersion = Date.now();
+function bumpAttachVersion() {
+  attachVersion = Date.now();
+}
+function attachUrl(relPath) {
+  return `/api/attachment/${relPath}?v=${attachVersion}`;
+}
+function getExt(filename) {
+  const i = filename.lastIndexOf('.');
+  return i >= 0 ? filename.slice(i).toLowerCase() : '';
+}
+function checkAccept(files, acceptExts) {
+  const ok = [], rejected = [];
+  for (const f of files) {
+    const ext = getExt(f.name || '');
+    if (acceptExts.includes(ext)) ok.push(f);
+    else rejected.push(f.name || '未知文件');
+  }
+  return { ok, rejected };
+}
+function showDropZoneStatus(el, status, text) {
+  if (!el) return;
+  el.classList.remove('dragover', 'uploading', 'success', 'error');
+  if (status) el.classList.add(status);
+  if (text) el.textContent = text;
+  if (status === 'success' || status === 'error') {
+    setTimeout(() => {
+      el.classList.remove('success', 'error');
+      el.textContent = '📥 拖拽图片到此';
+    }, 2500);
+  }
+}
+function setupDropZone(el) {
+  if (!el) return;
+  el.addEventListener('dragover', (e) => {
+    e.preventDefault(); e.stopPropagation();
+    el.classList.add('dragover');
+  });
+  el.addEventListener('dragleave', (e) => {
+    e.preventDefault(); e.stopPropagation();
+    el.classList.remove('dragover');
+  });
+  el.addEventListener('drop', (e) => {
+    e.preventDefault(); e.stopPropagation();
+    el.classList.remove('dragover');
+    const files = Array.from(e.dataTransfer.files || []);
+    if (files.length === 0) return;
+    const handler = el._dropHandler;
+    if (typeof handler === 'function') handler(files, el);
+  });
+}
+
+function isBaseExtraField(name) {
+  return SECTION3_BASE_EXTRA.some(f => f.name === name);
+}
+
+// ============================================================
+// 图片字段汇总
+// ============================================================
+function getAggregatedResults(baseId, s4) {
+  s4 = s4 || {};
+  const scan = allScans[baseId] || {};
+  const imgRefs = [];
+  for (const t of ['Raman', 'SEM', 'AFM']) {
+    const block = scan[t] || {};
+    for (const img of (block.image || [])) {
+      imgRefs.push(img);
+    }
+  }
+  imgRefs.sort((a, b) => a.filename.localeCompare(b.filename));
+
+  const result = {};
+  for (const f of AGG_FIELDS) {
+    const overall = s4[f.name];
+    const overallHas = overall != null && overall !== '';
+    const imgValues = [];
+    for (const img of imgRefs) {
+      const annot = allImageAnnotations[img.rel_path] || {};
+      const v = annot[f.name];
+      if (v != null && v !== '') imgValues.push(v);
+    }
+    let imgList = imgValues;
+    if (f.aggregate === 'unique') {
+      imgList = [];
+      const seen = new Set();
+      for (const v of imgValues) {
+        if (!seen.has(v)) { seen.add(v); imgList.push(v); }
+      }
+    }
+    result[f.name] = {
+      overall: overallHas ? overall : '',
+      fromImages: imgList,
+    };
+  }
+  return result;
+}
+
+function formatAggValue(fieldName, value) {
+  const f = AGG_FIELDS.find(x => x.name === fieldName);
+  if (!f) return String(value);
+  if (f.unit) return `${value}${f.unit === '%' ? '%' : ' ' + f.unit}`;
+  return String(value);
+}
+
+// ============================================================
+// 加载数据
+// ============================================================
+async function loadAll() {
+  const [basesRes, tplRes, growthsRes, resultsRes, scanRes, annotRes, customRes, eventsRes, tableTplRes] = await Promise.all([
+    fetch('/api/bases').then(r => r.json()),
+    fetch('/api/templates').then(r => r.json()),
+    fetch('/api/growths').then(r => r.json()),
+    fetch('/api/results').then(r => r.json()),
+    fetch('/api/scan-all').then(r => r.json()),
+    fetch('/api/image-annotations').then(r => r.json()),
+    fetch('/api/custom-options').then(r => r.json()),
+    fetch('/api/events').then(r => r.json()),
+    fetch('/api/table-templates').then(r => r.json()).catch(() => ({ templates: [] })),
+  ]);
+  allBases = basesRes.bases || [];
+  allTemplates = tplRes.templates || [];
+  allGrowths = growthsRes.growths || [];
+  allResults = resultsRes.results || [];
+  allScans = scanRes || {};
+  allImageAnnotations = (annotRes && annotRes.annotations) || {};
+  customOptions = customRes || {};
+  allEvents = eventsRes.events || [];
+  allTableTemplates = (tableTplRes && tableTplRes.templates) || [];
+  initFilterUI();
+  renderCards();
+  updateTemplateSelect();
+  updateGrowthCopySelect();
+}
+
+async function refreshAll() {
+  await loadAll();
+  alert('已刷新所有文件夹');
+}
+
+async function refreshOneBase(baseId) {
+  const res = await fetch('/api/scan/' + encodeURIComponent(baseId)).then(r => r.json());
+  allScans[baseId] = res;
+  renderCards();
+}
+
+function getGrowthOfBase(baseId) {
+  return allGrowths.find(g => (g.参与基底编号 || []).includes(baseId));
+}
+function getResultOfBase(baseId) {
+  return allResults.find(r => r.基底编号 === baseId);
+}
+function getBaseById(baseId) {
+  return allBases.find(b => b.编号 === baseId);
+}
+
+// ============================================================
+// 筛选 UI 与逻辑
+// ============================================================
+function initFilterUI() {
+  const tplContainer = document.getElementById('filterTemplateContainer');
+  const tplSet = new Set(allTemplates.map(t => t.名称));
+  allBases.forEach(b => { if (b.基底模板) tplSet.add(b.基底模板); });
+  
+  if (tplSet.size === 0) {
+    tplContainer.innerHTML = '<span style="font-size:12px;color:#95a5a6">暂无</span>';
+  } else {
+    tplContainer.innerHTML = Array.from(tplSet).map(t => `
+      <label class="filter-chip">
+        <input type="checkbox" value="${esc(t)}" ${filterTemplates.includes(t) ? 'checked' : ''} onchange="toggleFilter('template', this.value, this.checked)"> ${esc(t)}
+      </label>
+    `).join('');
+  }
+
+  const devSet = new Set(OPTIONS['CVD设备']);
+  allGrowths.forEach(g => {
+    if (g.板块三 && g.板块三.CVD设备) devSet.add(g.板块三.CVD设备);
+  });
+  const devContainer = document.getElementById('filterDeviceContainer');
+  devContainer.innerHTML = Array.from(devSet).map(d => `
+    <label class="filter-chip">
+      <input type="checkbox" value="${esc(d)}" ${filterDevices.includes(d) ? 'checked' : ''} onchange="toggleFilter('device', this.value, this.checked)"> ${esc(d)}
+    </label>
+  `).join('');
+
+  document.getElementById('filterDateStart').value = filterDateStart;
+  document.getElementById('filterDateEnd').value = filterDateEnd;
+  document.getElementById('filterDateStart').onchange = (e) => {
+    filterDateStart = e.target.value;
+    renderCards();
+  };
+  document.getElementById('filterDateEnd').onchange = (e) => {
+    filterDateEnd = e.target.value;
+    renderCards();
+  };
+
+  const fieldSelect = document.getElementById('advFieldSelect');
+  const allFields = new Set();
+  const fieldLabelMap = {};
+  [...SECTION1, ...SECTION2, ...SECTION3_GROWTH_PARAMS].forEach(f => {
+    if (f.name !== '生长备注') allFields.add(f.name);
+    fieldLabelMap[f.name] = f.label || f.name;
+  });
+  fieldSelect.innerHTML = '<option value="">（选择字段）</option>' +
+    Array.from(allFields).map(f => `<option value="${esc(f)}" ${filterAdvField === f ? 'selected' : ''}>${esc(fieldLabelMap[f])}</option>`).join('');
+
+  if (filterAdvField) {
+    renderAdvancedFilterOptions();
+  }
+}
+
+function toggleFilter(type, value, checked) {
+  let arr;
+  if (type === 'template') arr = filterTemplates;
+  else if (type === 'device') arr = filterDevices;
+  else if (type === 'adv') arr = filterAdvValues;
+
+  if (checked) {
+    if (!arr.includes(value)) arr.push(value);
+  } else {
+    const idx = arr.indexOf(value);
+    if (idx >= 0) arr.splice(idx, 1);
+  }
+  renderCards();
+}
+
+function resetAllFilters() {
+  filterTemplates = [];
+  filterDevices = [];
+  filterDateStart = '';
+  filterDateEnd = '';
+  filterAdvField = '';
+  filterAdvValues = [];
+  document.getElementById('filterDateStart').value = '';
+  document.getElementById('filterDateEnd').value = '';
+  document.getElementById('advFieldSelect').value = '';
+  document.getElementById('advValueContainer').innerHTML = '<span style="color:#95a5a6;font-size:12px;">请先选择字段...</span>';
+  document.querySelectorAll('.filter-chip input, #advValueContainer input').forEach(cb => cb.checked = false);
+  renderCards();
+}
+
+function renderAdvancedFilterOptions() {
+  const field = document.getElementById('advFieldSelect').value;
+  filterAdvField = field;
+  filterAdvValues = []; 
+  const container = document.getElementById('advValueContainer');
+  
+  if (!field) {
+    container.innerHTML = '<span style="color:#95a5a6;font-size:12px;">请先选择字段...</span>';
+    renderCards();
+    return;
+  }
+
+  const values = new Set();
+  if (OPTIONS[field]) {
+    OPTIONS[field].forEach(o => values.add(o));
+  }
+  if (field === '摆放位置') {
+    POSITION_SPRAY.forEach(o => values.add(o));
+    POSITION_HORIZONTAL.forEach(o => values.add(o));
+  }
+
+  allBases.forEach(b => {
+    if (b.板块一 && b.板块一[field] !== undefined && b.板块一[field] !== '') values.add(b.板块一[field]);
+    if (b.板块二 && b.板块二[field] !== undefined && b.板块二[field] !== '') values.add(b.板块二[field]);
+    if (b.板块三附加 && b.板块三附加[field] !== undefined && b.板块三附加[field] !== '') values.add(b.板块三附加[field]);
+  });
+  allGrowths.forEach(g => {
+    if (g.板块三 && g.板块三[field] !== undefined && g.板块三[field] !== '') values.add(g.板块三[field]);
+  });
+
+  const valArray = Array.from(values).filter(v => v != null && v !== '').sort();
+
+  if (valArray.length === 0) {
+    container.innerHTML = `<input type="text" placeholder="输入要筛选的值，回车确认" style="font-size:12px; padding:4px; width:200px;" onkeydown="if(event.key==='Enter' && this.value.trim()){ toggleFilter('adv', this.value.trim(), true); this.value=''; }">`;
+    return;
+  }
+
+  let html = valArray.map(v => `
+    <label class="filter-chip" title="${esc(v)}">
+      <input type="checkbox" value="${esc(v)}" onchange="toggleFilter('adv', this.value, this.checked)"> ${esc(v)}
+    </label>
+  `).join('');
+  container.innerHTML = html;
+}
+
+function renderCards() {
+  const container = document.getElementById('cardsContainer');
+  
+  // 收集高级字段的值
+  const advFieldEl = document.getElementById('advFieldSelect');
+  const currentAdvField = advFieldEl ? advFieldEl.value : '';
+  
+  let list = allBases.filter(b => {
+    const s1 = b.板块一 || {};
+    const s2 = b.板块二 || {};
+    const s3_extra = b.板块三附加 || {};
+    const growth = getGrowthOfBase(b.编号);
+    const s3 = growth?.板块三 || {};
+
+    // 1. 模板分组筛选
+    if (filterTemplates.length > 0) {
+      const bTemplate = b.基底模板 || '';
+      if (!filterTemplates.includes(bTemplate)) return false;
+    }
+
+    // 2. 生长设备筛选
+    if (filterDevices.length > 0) {
+      if (!filterDevices.includes(s3.CVD设备)) return false;
+    }
+
+    // 3. 生长日期筛选（区间）
+    if (filterDateStart || filterDateEnd) {
+      const d = s3_extra.生长日期 || '';
+      if (!d) return false;
+      if (filterDateStart && d < filterDateStart) return false;
+      if (filterDateEnd && d > filterDateEnd) return false;
+    }
+
+    // 4. 高级字段筛选
+    if (currentAdvField && filterAdvValues.length > 0) {
+      let actualVal;
+      if (s1[currentAdvField] !== undefined) actualVal = s1[currentAdvField];
+      else if (s2[currentAdvField] !== undefined) actualVal = s2[currentAdvField];
+      else if (s3[currentAdvField] !== undefined) actualVal = s3[currentAdvField];
+      else if (s3_extra[currentAdvField] !== undefined) actualVal = s3_extra[currentAdvField];
+      
+      if (actualVal === undefined || !filterAdvValues.includes(actualVal)) return false;
+    }
+
+    return true;
+  });
+
+  const countEl = document.getElementById('countInfo');
+  if (countEl) countEl.textContent = `共 ${list.length} 条 / 总计 ${allBases.length} 条`;
+
+  lastFilteredBases = list;
+  if (viewMode === 'table') {
+    renderTableView();
+    return;
+  }
+
+  if (list.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state" style="grid-column:1/-1">
+        <div class="big">🔍</div>
+        <div>没有符合筛选条件的基底</div>
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = list.map(b => renderCard(b)).join('');
+  bindAllDropZones();
+}
+
+// ============================================================
+// 渲染卡片
+// ============================================================
+function renderCard(b) {
+  const s1 = b.板块一 || {};
+  const s2 = b.板块二 || {};
+  const extra = b.板块三附加 || {};
+  const growth = getGrowthOfBase(b.编号);
+  const s3 = growth?.板块三 || {};
+  const result = getResultOfBase(b.编号);
+  const s4 = result?.板块四 || {};
+  const scan = allScans[b.编号] || { Raman: {}, SEM: {}, AFM: {}, all_images: [] };
+
+  const p1 = [
+    ['类型', s1.基底类型],
+    ['品牌', s1.基底品牌],
+    ['斜切方向', s1.斜切方向],
+    ['斜切角度', s1.斜切角度 != null && s1.斜切角度 !== '' ? s1.斜切角度 + '°' : ''],
+  ].map(([k, v]) => fieldRow(k, v)).join('');
+
+  const p2 = [
+    ['催化剂加载方式', s2.催化剂加载方式],
+    ['催化剂元素', s2.催化剂元素],
+  ].map(([k, v]) => fieldRow(k, v)).join('');
+
+  let p3;
+  if (growth) {
+    const fields = [];
+    fields.push(['生长参数', growth.生长编号]);
+    fields.push(['CVD设备', s3.CVD设备]);
+    if (s3.CVD设备 === '小喷淋炉') {
+      const up = s3['上温区/低温区'];
+      const down = s3['下温区/高温区'];
+      fields.push(['上温区', up != null && up !== '' ? up + '℃' : '']);
+      fields.push(['下温区', down != null && down !== '' ? down + '℃' : '']);
+    } else if (s3.CVD设备) {
+      const t = s3.温度;
+      fields.push(['温度', t != null && t !== '' ? t + '℃' : '']);
+    }
+    fields.push(['预还原时长', s3.预还原时长 != null && s3.预还原时长 !== '' ? s3.预还原时长 + ' min' : '']);
+    fields.push(['预还原氢气流量', s3.预还原氢气流量 != null && s3.预还原氢气流量 !== '' ? s3.预还原氢气流量 + ' sccm' : '']);
+    fields.push(['生长时长', s3.生长时长 != null && s3.生长时长 !== '' ? s3.生长时长 + ' min' : '']);
+    fields.push(['生长氢气流量', s3.生长氢气流量 != null && s3.生长氢气流量 !== '' ? s3.生长氢气流量 + ' sccm' : '']);
+    fields.push(['生长乙醇流量', s3.生长乙醇流量 != null && s3.生长乙醇流量 !== '' ? s3.生长乙醇流量 + ' sccm' : '']);
+    fields.push(['摆放位置', extra.摆放位置 || '']);
+    const combined = fmtDateTime(extra.生长日期, extra.生长开始具体时间);
+    fields.push(['生长开始时间', combined]);
+
+    const fieldsHtml = fields.map(([k, v]) => fieldRow(k, v)).join('');
+    p3 = fieldsHtml + `
+      <button class="btn btn-ghost btn-sm btn-block" onclick="openGrowthForm('${esc(b.编号)}','${esc(growth.生长编号)}')">编辑生长实验</button>`;
+  } else {
+    p3 = `<div class="empty">尚未进行生长实验</div>
+      <button class="btn btn-primary btn-sm btn-block" onclick="openGrowthForm('${esc(b.编号)}')">+ 新建生长实验</button>`;
+  }
+
+  const p4 = renderSection4Card(b.编号, s4, scan, growth);
+  const extraHtml = renderExtraFiles(b.编号, scan);
+
+  return `
+    <div class="card">
+      <div class="card-header">
+        <span class="id">${esc(b.编号)}</span>
+        <div class="actions">
+          <button class="btn btn-ghost btn-sm" onclick="refreshOneBase('${esc(b.编号)}')" title="重新扫描该基底的文件夹">🔄</button>
+          <button class="btn btn-ghost btn-sm" onclick="openHistory('base','${esc(b.编号)}')" title="编辑日志">📜</button>
+          <button class="btn btn-ghost btn-sm" onclick="openBaseForm('${esc(b.编号)}')">编辑</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteBase('${esc(b.编号)}')">删除</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="panel">
+          <h4>板块一 · 基底信息</h4>
+          ${p1 || '<div class="empty">—</div>'}
+        </div>
+        <div class="panel">
+          <h4>板块二 · 基底处理</h4>
+          ${p2 || '<div class="empty">—</div>'}
+        </div>
+        <div class="panel">
+          <h4>板块三 · 生长程序</h4>
+          ${p3}
+        </div>
+        <div class="panel">
+          <h4>板块四 · 生长结果</h4>
+          ${p4}
+          ${extraHtml}
+          <div style="margin-top:8px;font-size:11px;color:#95a5a6">
+            📁 文件夹：
+            <span class="file-line" style="display:inline" onclick="openFolder('attachments/${esc(b.编号)}-Raman')">Raman</span> ·
+            <span class="file-line" style="display:inline" onclick="openFolder('attachments/${esc(b.编号)}-SEM')">SEM</span> ·
+            <span class="file-line" style="display:inline" onclick="openFolder('attachments/${esc(b.编号)}-AFM')">AFM</span>
+            <span style="margin-left:6px">（历史版本在各文件夹的 _history/ 下）</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderSection4Card(baseId, s4, scan, growth) {
+  if (!growth) {
+    return `<div class="empty">尚未进行生长实验</div>`;
+  }
+
+  let html = '';
+  html += renderOneBlock(baseId, 'Raman', scan.Raman, scan);
+  html += renderOneBlock(baseId, 'SEM', scan.SEM, scan);
+  html += renderOneBlock(baseId, 'AFM', scan.AFM, scan);
+  html += `
+    <button class="btn btn-primary btn-sm btn-block" onclick="openResultForm('${esc(baseId)}')">
+      编辑板块四文本字段
+    </button>
+  `;
+
+  const lines = [];
+  if (s4.结果评价) lines.push(['结果评价', s4.结果评价]);
+  if (s4.实验判断) lines.push(['实验判断', s4.实验判断]);
+  const agg = getAggregatedResults(baseId, s4);
+  for (const f of AGG_FIELDS) {
+    const info = agg[f.name];
+    if (info.overall !== '') {
+      lines.push([`${f.name}（整体）`, formatAggValue(f.name, info.overall)]);
+    }
+    if (info.fromImages.length > 0) {
+      const joined = info.fromImages.map(v => formatAggValue(f.name, v)).join('；');
+      lines.push([`${f.name}（从图片）`, joined]);
+    }
+  }
+  if (lines.length) {
+    html += '<div style="margin-top:6px">' + lines.map(([k, v]) => fieldRow(k, v)).join('') + '</div>';
+  }
+  return html;
+}
+
+function renderOneBlock(baseId, type, block, scan) {
+  block = block || { data: [], process: [], image: [], others: [] };
+  const images = block.image || [];
+  const dataFiles = block.data || [];
+  const processFiles = block.process || [];
+
+  const hasImage = images.length > 0;
+  const hasData = dataFiles.length > 0;
+  const hasProcess = processFiles.length > 0;
+
+  let imageHtml = '';
+  if (hasImage) {
+    imageHtml = `<div class="thumb-grid">` + images.slice(0, 10).map(img => {
+      const annot = allImageAnnotations[img.rel_path] || {};
+      const density = annot.密度;
+      const densityBadge = (type === 'SEM' && density != null && density !== '') ? `<span class="thumb-density">${esc(density)}</span>` : '';
+      return `
+        <div class="thumb-wrap">
+          <img class="thumb" src="${attachUrl(img.rel_path)}" loading="lazy"
+            onclick="openImageViewer('${esc(baseId)}', '${esc(img.rel_path)}')"
+            title="${esc(img.filename)}">
+          ${densityBadge}
+        </div>`;
+    }).join('');
+    if (images.length > 10) {
+      imageHtml += `<div class="thumb-more" onclick="openImageViewer('${esc(baseId)}', '${esc(images[10].rel_path)}')">+${images.length - 10}</div>`;
+    }
+    imageHtml += `</div>`;
+    imageHtml += `<div style="font-size:11px;color:#95a5a6">共 ${images.length} 张图片</div>`;
+  } else {
+    if (type === 'Raman') {
+      if (!hasData) imageHtml = `<div class="hint-text">未表征</div>`;
+      else if (!hasProcess) imageHtml = `<div class="hint-text">数据未处理</div>`;
+      else imageHtml = `<div class="hint-text">谱图未制作</div>`;
+    } else if (type === 'SEM') {
+      imageHtml = `<div class="hint-text">未表征</div>`;
+    } else if (type === 'AFM') {
+      if (!hasData) imageHtml = `<div class="hint-text">未表征</div>`;
+      else if (!hasProcess) imageHtml = `<div class="hint-text">数据未处理</div>`;
+      else imageHtml = `<div class="hint-text">图片未制作</div>`;
+    }
+  }
+
+  let fileHtml = '';
+  if (type === 'SEM') {
+    if (hasData) {
+      fileHtml += renderFileLine(dataFiles[0], '📄');
+      if (dataFiles.length > 1) {
+        fileHtml += `<div class="file-more" onclick="toggleFileList(this, '${esc(baseId)}','${esc(type)}','data')">▼ 展开全部 (${dataFiles.length})</div>`;
+      }
+    }
+  } else {
+    if (type === 'Raman') {
+      if (hasData) {
+        fileHtml += renderFileLine(dataFiles[0], '📄');
+        if (dataFiles.length > 1) {
+          fileHtml += `<div class="file-more" onclick="toggleFileList(this, '${esc(baseId)}','${esc(type)}','data')">▼ 展开全部 (${dataFiles.length})</div>`;
+        }
+      }
+      if (hasProcess) {
+        fileHtml += renderFileLine(processFiles[0], '📊');
+        if (processFiles.length > 1) {
+          fileHtml += `<div class="file-more" onclick="toggleFileList(this, '${esc(baseId)}','${esc(type)}','process')">▼ 展开全部 (${processFiles.length})</div>`;
+        }
+      }
+    } else if (type === 'AFM') {
+      if (hasData) {
+        fileHtml += renderFileLine(dataFiles[0], '📄');
+        if (dataFiles.length > 1) {
+          fileHtml += `<div class="file-more" onclick="toggleFileList(this, '${esc(baseId)}','${esc(type)}','data')">▼ 展开全部 (${dataFiles.length})</div>`;
+        }
+      }
+      if (hasProcess) {
+        fileHtml += renderFileLine(processFiles[0], '📊');
+        if (processFiles.length > 1) {
+          fileHtml += `<div class="file-more" onclick="toggleFileList(this, '${esc(baseId)}','${esc(type)}','process')">▼ 展开全部 (${processFiles.length})</div>`;
+        }
+      }
+    }
+  }
+
+  const dropId = `drop_${baseId}_${type}`;
+  const uploadHtml = `
+    <div class="upload-row">
+      <button class="upload-btn" onclick="triggerUpload('${esc(baseId)}','${esc(type)}',false)">+ 上传文件</button>
+      <button class="upload-btn" onclick="triggerUpload('${esc(baseId)}','${esc(type)}',true)">+ 上传文件夹</button>
+      <div class="drop-zone" id="${esc(dropId)}"
+        data-base-id="${esc(baseId)}" data-type="${esc(type)}">📥 拖拽图片到此</div>
+    </div>
+  `;
+
+  return `
+    <div class="result-block">
+      <h5>
+        <span class="type-name">${esc(type)}</span>
+        <span style="font-size:11px;color:#95a5a6">${esc(baseId)}-${esc(type)}</span>
+      </h5>
+      ${imageHtml}
+      ${fileHtml}
+      ${uploadHtml}
+    </div>
+  `;
+}
+
+function renderFileLine(file, icon) {
+  return `<div class="file-line" onclick="openFolder('${esc(file.rel_path)}')">
+    <span class="icon">${icon}</span>
+    <span>${esc(file.filename)}</span>
+  </div>`;
+}
+
+function toggleFileList(el, baseId, type, kind) {
+  const scan = allScans[baseId] || {};
+  const block = scan[type] || {};
+  const files = block[kind] || [];
+  const parent = el.parentElement;
+  const existing = parent.querySelector('.file-expanded');
+  if (existing) {
+    existing.remove();
+    el.textContent = `▼ 展开全部 (${files.length})`;
+    return;
+  }
+  const wrap = document.createElement('div');
+  wrap.className = 'file-expanded';
+  const rest = files.slice(1);
+  wrap.innerHTML = rest.map(f => renderFileLine(f, kind === 'process' ? '📊' : '📄')).join('');
+  parent.insertBefore(wrap, el);
+  el.textContent = `▲ 收起`;
+}
+
+function renderExtraFiles(baseId, scan) {
+  const extras = [];
+  for (const t of ['Raman', 'SEM', 'AFM']) {
+    const block = scan[t];
+    if (!block) continue;
+    for (const f of (block.others || [])) {
+      extras.push({ type: t, ...f });
+    }
+  }
+  if (extras.length === 0) return '';
+  return `
+    <div class="extra-files">
+      <div style="color:#7f8c8d">📁 其他文件：</div>
+      ${extras.map(f => `<div class="item" onclick="openFolder('${esc(f.rel_path)}')">${esc(f.type)} · ${esc(f.filename)}</div>`).join('')}
+    </div>
+  `;
+}
+
+function fieldRow(k, v) {
+  if (v === undefined || v === null || v === '') return '';
+  return `<div class="field"><span class="k">${esc(k)}:</span><span class="v">${esc(v)}</span></div>`;
+}
+
+// ============================================================
+// 拖拽绑定
+// ============================================================
+function bindAllDropZones() {
+  document.querySelectorAll('.drop-zone[data-base-id][data-type]').forEach(el => {
+    if (el._bound) return;
+    el._bound = true;
+    const baseId = el.getAttribute('data-base-id');
+    const type = el.getAttribute('data-type');
+    const acceptExts = UPLOAD_ACCEPT[type] || [];
+    el._dropHandler = async (files, zoneEl) => {
+      const { ok, rejected } = checkAccept(files, acceptExts);
+      if (rejected.length > 0) {
+        alert(`以下文件类型不支持（${type} 区）：\n` + rejected.join('\n'));
+      }
+      if (ok.length === 0) return;
+      showDropZoneStatus(zoneEl, 'uploading', '上传中…');
+      await doUpload(baseId, type, ok, '');
+      showDropZoneStatus(zoneEl, 'success', '已上传 ✓');
+    };
+    setupDropZone(el);
+  });
+  bindEventDropZones();
+}
+
+function bindEventDropZones() {
+  document.querySelectorAll('.drop-zone[data-field]').forEach(el => {
+    if (el._bound) return;
+    el._bound = true;
+    const fieldKey = el.getAttribute('data-field');
+    el._dropHandler = async (files, zoneEl) => {
+      const { ok, rejected } = checkAccept(files, IMG_EXT_LIST);
+      if (rejected.length > 0) {
+        alert('以下文件不是图片，已忽略：\n' + rejected.join('\n'));
+      }
+      if (ok.length === 0) return;
+      showDropZoneStatus(zoneEl, 'uploading', '上传中…');
+      let successCount = 0;
+      for (const f of ok) {
+        const okRes = await uploadOneEventImg(fieldKey, f);
+        if (okRes) successCount++;
+      }
+      if (successCount > 0) {
+        showDropZoneStatus(zoneEl, 'success', `已上传 ${successCount} 张 ✓`);
+      } else {
+        showDropZoneStatus(zoneEl, 'error', '上传失败');
+      }
+    };
+    setupDropZone(el);
+  });
+}
+
+// ============================================================
+// 上传
+// ============================================================
+function triggerUpload(baseId, type, isFolder) {
+  const input = isFolder ? document.getElementById('fileInputFolder') : document.getElementById('fileInputSingle');
+  input.value = '';
+  input.onchange = () => {
+    const files = Array.from(input.files || []);
+    if (files.length === 0) return;
+    doUpload(baseId, type, files, '');
+  };
+  input.click();
+}
+
+async function doUpload(baseId, type, files, conflictAction) {
+  const fd = new FormData();
+  for (const f of files) {
+    fd.append('files', f, f.name);
+  }
+  if (conflictAction) fd.append('conflict_action', conflictAction);
+
+  const res = await fetch(`/api/upload/${encodeURIComponent(baseId)}/${encodeURIComponent(type)}`, {
+    method: 'POST',
+    body: fd,
+  });
+
+  if (res.status === 409) {
+    const data = await res.json();
+    showConflictModal(baseId, type, files, data.conflicts);
+    return;
+  }
+
+  if (!res.ok) {
+    const txt = await res.text();
+    alert('上传失败：' + txt);
+    return;
+  }
+
+  const data = await res.json();
+  if (data.scan) {
+    allScans[baseId] = data.scan;
+  }
+  bumpAttachVersion();
+  renderCards();
+  if (!conflictAction) {
+    console.log('上传成功', data.saved);
+  } else {
+    alert(`已上传 ${data.saved.length} 个文件`);
+  }
+}
+
+function showConflictModal(baseId, type, files, conflicts) {
+  pendingUpload = { baseId, type, files };
+  const ul = document.getElementById('conflictList');
+  ul.innerHTML = conflicts.map(c => `<li>${esc(c)}</li>`).join('');
+  document.getElementById('conflictModalMask').classList.add('show');
+}
+
+function closeConflictModal() {
+  document.getElementById('conflictModalMask').classList.remove('show');
+  pendingUpload = null;
+}
+
+async function resolveConflict(action) {
+  if (!pendingUpload) return;
+  const { baseId, type, files } = pendingUpload;
+  closeConflictModal();
+  await doUpload(baseId, type, files, action);
+}
+
+// ============================================================
+// 打开文件夹
+// ============================================================
+async function openFolder(relPath) {
+  const res = await fetch('/api/open-folder', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ path: relPath }),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    alert('打开文件夹失败：' + (data.error || res.status));
+  }
+}
+
+// ============================================================
+// 图片查看器
+// ============================================================
+function openImageViewer(baseId, relPath) {
+  viewerMode = 'base';
+  const scan = allScans[baseId] || {};
+  viewerImages = scan.all_images || [];
+  if (viewerImages.length === 0) {
+    alert('没有图片可显示');
+    return;
+  }
+  viewerIndex = viewerImages.findIndex(x => x.rel_path === relPath);
+  if (viewerIndex < 0) viewerIndex = 0;
+  showViewerImage();
+  document.getElementById('imageViewerMask').classList.add('show');
+}
+
+function openEventImageViewer(eventId, fieldKey, relPath) {
+  viewerMode = 'event';
+  const ev = allEvents.find(x => x.事件编号 === eventId);
+  if (!ev) return;
+  viewerImages = [];
+  for (const k of EVENT_IMG_FIELDS) {
+    const arr = ev[k] || [];
+    if (!Array.isArray(arr)) continue;
+    for (const p of arr) {
+      if (p) {
+        viewerImages.push({
+          type: '事件图片',
+          filename: p.split('/').pop(),
+          rel_path: p,
+          fieldKey: k,
+        });
+      }
+    }
+  }
+  if (viewerImages.length === 0) {
+    alert('没有图片可显示');
+    return;
+  }
+  viewerIndex = viewerImages.findIndex(x => x.rel_path === relPath);
+  if (viewerIndex < 0) viewerIndex = 0;
+  showViewerImage();
+  document.getElementById('imageViewerMask').classList.add('show');
+}
+
+function showViewerImage() {
+  if (viewerImages.length === 0) return;
+  const img = viewerImages[viewerIndex];
+  resetViewerZoom();
+  const imgEl = document.getElementById('imageViewerImg');
+  imgEl.src = attachUrl(img.rel_path);
+  document.getElementById('imageViewerInfo').textContent =
+    `${viewerIndex + 1} / ${viewerImages.length} · ${img.type} · ${img.filename}`;
+  if (viewerMode === 'base') {
+    viewerCurrentAnnot = JSON.parse(JSON.stringify(allImageAnnotations[img.rel_path] || {}));
+    document.getElementById('imageViewerRightTitle').textContent = '图片标注（独立于基底）';
+    renderImageViewerFields();
+  } else {
+    viewerCurrentAnnot = {};
+    document.getElementById('imageViewerRightTitle').textContent = '事件图片';
+    document.getElementById('ivFieldsContainer').innerHTML =
+      '<p style="font-size:13px;color:#7f8c8d">事件图片不支持标注。点击左右按钮切换图片。</p>';
+    document.getElementById('ivSaveStatus').textContent = '';
+  }
+  // 预加载前后各一张，快速切换时不卡（命中浏览器缓存则几乎零开销）
+  for (const di of [-1, 1]) {
+    const ni = (viewerIndex + di + viewerImages.length) % viewerImages.length;
+    const pre = new Image();
+    pre.src = attachUrl(viewerImages[ni].rel_path);
+  }
+}
+
+function renderImageViewerFields() {
+  const container = document.getElementById('ivFieldsContainer');
+  let html = '';
+  for (const f of IMAGE_FIELDS) {
+    html += renderImageViewerField(f);
+  }
+  container.innerHTML = html;
+}
+
+function renderImageViewerField(f) {
+  const id = `iv_${f.name}`;
+  const curVal = viewerCurrentAnnot[f.name] ?? '';
+  const unitLabel = f.unit ? ` (${f.unit})` : '';
+
+  if (f.type === 'select') {
+    const opts = getOptionsFor(f.name, {});
+    let optHtml = `<option value="">（不填）</option>`;
+    for (const o of opts) {
+      optHtml += `<option value="${esc(o)}" ${curVal === o ? 'selected' : ''}>${esc(o)}</option>`;
+    }
+    const addBtn = f.allowAddOption
+      ? `<div class="iv-quick-add" onclick="openAddOption('${esc(f.name)}','image')">+ 添加选项</div>`
+      : '';
+    return `
+      <div class="form-group">
+        <label>${esc(f.name)}${unitLabel}</label>
+        <select id="${id}" onchange="onIvFieldChange('${f.name}', this.value)">
+          ${optHtml}
+        </select>
+        ${addBtn}
+      </div>`;
+  }
+
+  if (f.type === 'number') {
+    return `
+      <div class="form-group">
+        <label>${esc(f.name)}${unitLabel}</label>
+        <input id="${id}" type="number" step="any" value="${esc(curVal)}"
+          oninput="onIvFieldChange('${f.name}', this.value)">
+      </div>`;
+  }
+
+  return `
+    <div class="form-group">
+      <label>${esc(f.name)}${unitLabel}</label>
+      <input id="${id}" type="text" value="${esc(curVal)}"
+        oninput="onIvFieldChange('${f.name}', this.value)">
+    </div>`;
+}
+
+let ivSaveTimer = null;
+function onIvFieldChange(fieldName, value) {
+  viewerCurrentAnnot[fieldName] = value;
+  if (ivSaveTimer) clearTimeout(ivSaveTimer);
+  document.getElementById('ivSaveStatus').textContent = '正在保存...';
+  ivSaveTimer = setTimeout(saveViewerAnnotation, 500);
+}
+
+async function saveViewerAnnotation() {
+  if (viewerMode !== 'base') return;
+  if (viewerImages.length === 0) return;
+  const img = viewerImages[viewerIndex];
+  const relPath = img.rel_path;
+  const clean = {};
+  for (const [k, v] of Object.entries(viewerCurrentAnnot)) {
+    if (v !== undefined && v !== null && v !== '') clean[k] = v;
+  }
+  const res = await fetch('/api/image-annotations', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ rel_path: relPath, data: clean }),
+  });
+  if (res.ok) {
+    allImageAnnotations[relPath] = clean;
+    document.getElementById('ivSaveStatus').textContent = '已保存 ✓';
+    setTimeout(() => {
+      const el = document.getElementById('ivSaveStatus');
+      if (el) el.textContent = '';
+    }, 1500);
+    renderCards();
+  } else {
+    document.getElementById('ivSaveStatus').textContent = '保存失败';
+  }
+}
+
+function viewerPrev() {
+  if (viewerImages.length === 0) return;
+  saveViewerAnnotation();
+  viewerIndex = (viewerIndex - 1 + viewerImages.length) % viewerImages.length;
+  showViewerImage();
+}
+function viewerNext() {
+  if (viewerImages.length === 0) return;
+  saveViewerAnnotation();
+  viewerIndex = (viewerIndex + 1) % viewerImages.length;
+  showViewerImage();
+}
+function closeImageViewer() {
+  saveViewerAnnotation();
+  document.getElementById('imageViewerMask').classList.remove('show');
+  viewerImages = [];
+  viewerIndex = 0;
+  viewerCurrentAnnot = {};
+  resetViewerZoom();
+}
+
+// ============================================================
+// 看图器缩放 / 平移
+// 双击：以点击处为中心放大 3 倍（可叠加）
+// 放大后：按住鼠标左键拖动平移
+// Ctrl + 滚轮：以鼠标位置为中心调节放大倍数
+// 鼠标右键单击：恢复初始状态
+// ============================================================
+let viewerScale = 1;
+let viewerTx = 0;
+let viewerTy = 0;
+let viewerPanning = false;
+let viewerPanStart = null;
+
+
+function applyViewerTransform() {
+  const img = document.getElementById('imageViewerImg');
+  img.style.transform = `translate(${viewerTx}px, ${viewerTy}px) scale(${viewerScale})`;
+  img.style.transformOrigin = '0 0';
+}
+
+function resetViewerZoom() {
+  viewerScale = 1;
+  viewerTx = 0;
+  viewerTy = 0;
+  applyViewerTransform();
+}
+
+function viewerZoomAt(clientX, clientY, factor) {
+  const img = document.getElementById('imageViewerImg');
+  if (!img) return;
+  const rect = img.getBoundingClientRect();
+  const px = clientX - rect.left;
+  const py = clientY - rect.top;
+  const newScale = Math.min(30, Math.max(1, viewerScale * factor));
+  if (newScale === viewerScale) return;
+  viewerTx = px - (px - viewerTx) * (newScale / viewerScale);
+  viewerTy = py - (py - viewerTy) * (newScale / viewerScale);
+  viewerScale = newScale;
+  applyViewerTransform();
+}
+
+function initViewerZoom() {
+  const img = document.getElementById('imageViewerImg');
+  if (!img || img._zoomBound) return;
+  img._zoomBound = true;
+  img.draggable = true;
+
+  // 拖出图片（如拖到 PPT）：完全交给浏览器原生处理。
+  // 浏览器原生图片拖动会自动携带图片文件/位图，PPT 可直接粘贴为图片。
+  // 注意：不要在这里自定义 dataTransfer——清空原生数据或用
+  // dataTransfer.items.add(File) 会导致 PPT 只能粘贴出文件名/文字。
+
+  img.addEventListener('dblclick', (e) => {
+    e.preventDefault();
+    viewerZoomAt(e.clientX, e.clientY, 3);
+  });
+
+  img.addEventListener('wheel', (e) => {
+    if (!e.ctrlKey) return;
+    e.preventDefault();
+    viewerZoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.15 : 1 / 1.15);
+  }, { passive: false });
+
+  img.addEventListener('mousedown', (e) => {
+    if (e.button !== 0 || viewerScale <= 1) return;
+    e.preventDefault();
+    viewerPanning = true;
+    viewerPanStart = { x: e.clientX, y: e.clientY, tx: viewerTx, ty: viewerTy };
+    img.style.cursor = 'grabbing';
+  });
+
+  document.addEventListener('mousemove', (e) => {
+    if (!viewerPanning || !viewerPanStart) return;
+    viewerTx = viewerPanStart.tx + (e.clientX - viewerPanStart.x);
+    viewerTy = viewerPanStart.ty + (e.clientY - viewerPanStart.y);
+    applyViewerTransform();
+  });
+
+  document.addEventListener('mouseup', () => {
+    if (!viewerPanning) return;
+    viewerPanning = false;
+    viewerPanStart = null;
+    img.style.cursor = 'grab';
+  });
+
+  img.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    resetViewerZoom();
+  });
+}
+initViewerZoom();
+
+document.addEventListener('keydown', (e) => {
+  if (document.getElementById('addOptionModalMask').classList.contains('show')) {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeAddOptionModal();
+      return;
+    }
+  }
+  const mask = document.getElementById('imageViewerMask');
+  if (!mask.classList.contains('show')) return;
+  if (e.key === 'Escape') closeImageViewer();
+  if (e.key === 'ArrowLeft') viewerPrev();
+  if (e.key === 'ArrowRight') viewerNext();
+});
+
+// ============================================================
+// 添加自定义选项
+// ============================================================
+function openAddOption(field, target) {
+  pendingAddOption = { field, target };
+  document.getElementById('addOptionFieldName').textContent = field;
+  document.getElementById('addOptionInput').value = '';
+  document.getElementById('addOptionModalMask').classList.add('show');
+  const iv = document.getElementById('imageViewerMask');
+  if (iv.classList.contains('show')) {
+    iv.style.zIndex = '1500';
+  }
+  setTimeout(() => document.getElementById('addOptionInput').focus(), 100);
+}
+
+function closeAddOptionModal() {
+  document.getElementById('addOptionModalMask').classList.remove('show');
+  pendingAddOption = { field: '', target: 'section' };
+  const iv = document.getElementById('imageViewerMask');
+  iv.style.zIndex = '';
+}
+
+async function confirmAddOption() {
+  const option = document.getElementById('addOptionInput').value.trim();
+  if (!option) { alert('请输入选项内容'); return; }
+  const { field, target } = pendingAddOption;
+  const res = await fetch('/api/custom-options', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ field, option }),
+  });
+  if (!res.ok) { alert('添加失败'); return; }
+  customOptions = await res.json();
+  closeAddOptionModal();
+
+  if (target === 'image') {
+    renderImageViewerFields();
+  } else {
+    if (document.getElementById('resultModalMask').classList.contains('show')) {
+      renderResultForm();
+    }
+  }
+}
+
+// ============================================================
+// 表单渲染（通用）
+// ============================================================
+function renderFields(fields, group, dataObj) {
+  let html = '';
+  for (const f of fields) {
+    if (!shouldShow(f, group, dataObj)) continue;
+    html += renderOneField(f, group, dataObj);
+  }
+  return `<div class="form-row" style="flex-direction:column">${html}</div>`;
+}
+
+function shouldShow(f, group, dataObj) {
+  if (!f.dep) return true;
+  for (const [depKey, depVal] of Object.entries(f.dep)) {
+    const cur = dataObj?.[depKey];
+    if (Array.isArray(depVal)) {
+      if (!depVal.includes(cur)) return false;
+    } else {
+      if (cur !== depVal) return false;
+    }
+  }
+  return true;
+}
+
+function renderOneField(f, group, dataObj) {
+  const id = `f_${group}_${f.name}`;
+  const curVal = dataObj?.[f.name] ?? '';
+  let unitLabel = '';
+  if (f.unit) unitLabel += ` (${f.unit})`;
+  if (f.hint) unitLabel += ` (${f.hint})`;
+  const unitHtml = unitLabel ? ` <span style="color:#95a5a6;font-size:12px">${esc(unitLabel)}</span>` : '';
+
+  if (f.type === 'select') {
+    const opts = getOptionsFor(f.name, dataObj);
+    const isCustom = curVal && !opts.includes(curVal);
+    let optHtml = `<option value="">（不填）</option>`;
+    for (const o of opts) {
+      optHtml += `<option value="${esc(o)}" ${curVal === o ? 'selected' : ''}>${esc(o)}</option>`;
+    }
+    optHtml += `<option value="__other__" ${isCustom ? 'selected' : ''}>其他…</option>`;
+    const addBtn = f.allowAddOption
+      ? `<div class="iv-quick-add" onclick="openAddOption('${esc(f.name)}','section')">+ 添加选项</div>`
+      : '';
+    return `
+      <div class="form-group" style="flex:1 1 100%">
+        <label>${esc(f.label || f.name)}${unitHtml}</label>
+        <select id="${id}" onchange="onFieldChange('${group}','${f.name}',this.value,'select')">
+          ${optHtml}
+        </select>
+        <input id="${id}_custom" placeholder="请输入自定义值" value="${isCustom ? esc(curVal) : ''}"
+          style="margin-top:6px;display:${isCustom ? 'block' : 'none'}"
+          oninput="onFieldChange('${group}','${f.name}',this.value,'custom')">
+        ${addBtn}
+      </div>`;
+  }
+
+  if (f.type === 'textarea') {
+    return `
+      <div class="form-group" style="flex:1 1 100%">
+        <label>${esc(f.label || f.name)}${unitHtml}</label>
+        <textarea id="${id}" oninput="onFieldChange('${group}','${f.name}',this.value,'text')">${esc(curVal)}</textarea>
+      </div>`;
+  }
+
+  if (f.type === 'date') {
+    const effectiveVal = curVal || todayStr();
+    const quickHtml = f.quickBtns === 'date' ? `
+      <div class="quick-btns">
+        <button type="button" class="quick-btn" onclick="setDateQuick('${group}','${f.name}','today')">今天</button>
+        <button type="button" class="quick-btn" onclick="setDateQuick('${group}','${f.name}','tomorrow')">明天</button>
+      </div>` : '';
+    return `
+      <div class="form-group" style="flex:1 1 100%">
+        <label>${esc(f.label || f.name)}${unitHtml}</label>
+        <input id="${id}" type="date" value="${esc(effectiveVal)}"
+          oninput="onFieldChange('${group}','${f.name}',this.value,'text')">
+        ${quickHtml}
+      </div>`;
+  }
+
+  if (f.type === 'time') {
+    const quickHtml = f.quickBtns === 'time' ? `
+      <div class="quick-btns">
+        <button type="button" class="quick-btn" onclick="setTimeQuick('${group}','${f.name}','now')">现在</button>
+        <button type="button" class="quick-btn" onclick="setTimeQuick('${group}','${f.name}','plus10')">10分钟后</button>
+        <button type="button" class="quick-btn" onclick="setTimeQuick('${group}','${f.name}','minus5')">5分钟前</button>
+      </div>` : '';
+    return `
+      <div class="form-group" style="flex:1 1 100%">
+        <label>${esc(f.label || f.name)}${unitHtml}</label>
+        <input id="${id}" type="time" value="${esc(curVal)}"
+          oninput="onFieldChange('${group}','${f.name}',this.value,'text')">
+        ${quickHtml}
+      </div>`;
+  }
+
+  const inputType = f.type === 'number' ? 'number' : 'text';
+  const step = f.type === 'number' ? 'step="any"' : '';
+  return `
+    <div class="form-group" style="flex:1 1 100%">
+      <label>${esc(f.label || f.name)}${unitHtml}</label>
+      <input id="${id}" type="${inputType}" ${step} value="${esc(curVal)}"
+        oninput="onFieldChange('${group}','${f.name}',this.value,'text')">
+    </div>`;
+}
+
+function onFieldChange(group, name, val, kind) {
+  let target;
+  if (group === '板块三') target = currentGrowthData.板块三;
+  else if (group === '板块三附加') target = currentGrowthData.板块三附加;
+  else if (group === '板块四') target = currentResultData.板块四;
+  else target = currentFormData[group];
+
+  if (kind === 'select') {
+    if (val === '__other__') {
+      const customInput = document.getElementById(`f_${group}_${name}_custom`);
+      if (customInput) {
+        customInput.style.display = 'block';
+        customInput.focus();
+      }
+      target[name] = '';
+      return;
+    }
+    const customInput = document.getElementById(`f_${group}_${name}_custom`);
+    if (customInput) customInput.style.display = 'none';
+    target[name] = val;
+  } else {
+    target[name] = val;
+  }
+
+  if (group === '板块一' || group === '板块二') {
+    if (name === '处理过程' || name === '催化剂加载方式') {
+      syncFormToData();
+      if (editingTemplateName) renderEditTemplateForm();
+      else renderBaseForm();
+    }
+  }
+  if (group === '板块三') {
+    if (name === 'CVD设备') {
+      const oldPos = currentGrowthData.板块三附加['摆放位置'];
+      syncGrowthFormToData();
+      const dev = currentGrowthData.板块三['CVD设备'];
+      const validOpts = dev === '小喷淋炉' ? POSITION_SPRAY : (dev ? POSITION_HORIZONTAL : []);
+      if (oldPos && !validOpts.includes(oldPos)) {
+        currentGrowthData.板块三附加['摆放位置'] = '';
+      }
+      renderGrowthForm();
+    }
+  }
+}
+
+function setDateQuick(group, fieldName, mode) {
+  const d = new Date();
+  if (mode === 'tomorrow') d.setDate(d.getDate() + 1);
+  const val = fmtDate(d);
+  let target;
+  if (group === '板块三') target = currentGrowthData.板块三;
+  else if (group === '板块三附加') target = currentGrowthData.板块三附加;
+  else if (group === '板块四') target = currentResultData.板块四;
+  else target = currentFormData[group];
+  target[fieldName] = val;
+  const el = document.getElementById(`f_${group}_${fieldName}`);
+  if (el) el.value = val;
+}
+
+function setTimeQuick(group, fieldName, mode) {
+  const d = new Date();
+  if (mode === 'plus10') d.setMinutes(d.getMinutes() + 10);
+  else if (mode === 'minus5') d.setMinutes(d.getMinutes() - 5);
+  const val = fmtTime(d);
+  let target;
+  if (group === '板块三') target = currentGrowthData.板块三;
+  else if (group === '板块三附加') target = currentGrowthData.板块三附加;
+  else if (group === '板块四') target = currentResultData.板块四;
+  else target = currentFormData[group];
+  target[fieldName] = val;
+  const el = document.getElementById(`f_${group}_${fieldName}`);
+  if (el) el.value = val;
+}
+
+// ============================================================
+// 基底表单
+// ============================================================
+function renderBaseForm() {
+  document.getElementById('section1Container').innerHTML =
+    renderFields(SECTION1, '板块一', currentFormData.板块一);
+  document.getElementById('section2Container').innerHTML =
+    renderFields(SECTION2, '板块二', currentFormData.板块二);
+}
+function renderGrowthForm() {
+  const html1 = renderFields(SECTION3_GROWTH_PARAMS, '板块三', currentGrowthData.板块三);
+  const extraDataForRender = Object.assign({}, currentGrowthData.板块三附加, {
+    'CVD设备': currentGrowthData.板块三['CVD设备'],
+  });
+  const html2 = renderFields(SECTION3_BASE_EXTRA, '板块三附加', extraDataForRender);
+  document.getElementById('section3Container').innerHTML = html1 + html2;
+}
+function renderResultForm() {
+  document.getElementById('section4Container').innerHTML =
+    renderFields(SECTION4, '板块四', currentResultData.板块四);
+}
+
+function openBaseForm(baseId = null) {
+  editingBaseId = baseId;
+  document.getElementById('baseModalTitle').textContent = baseId ? `编辑基底 ${baseId}` : '新建基底';
+  document.getElementById('f_编号').value = baseId || '';
+  document.getElementById('f_模板').value = '';
+
+  if (baseId) {
+    const b = allBases.find(x => x.编号 === baseId);
+    currentFormData = JSON.parse(JSON.stringify({
+      板块一: b?.板块一 || {},
+      板块二: b?.板块二 || {},
+    }));
+    // 保留该基底的模板归属，编辑内容不影响"模板"栏
+    currentFormData.基底模板 = b?.基底模板 || '';
+    document.getElementById('f_模板').value = currentFormData.基底模板;
+  } else {
+    currentFormData = { 板块一: {}, 板块二: {}, 基底模板: '' };
+  }
+
+  renderBaseForm();
+  document.getElementById('baseModalMask').classList.add('show');
+}
+function closeBaseForm() {
+  document.getElementById('baseModalMask').classList.remove('show');
+  editingBaseId = null;
+  currentFormData = { 板块一: {}, 板块二: {} };
+}
+
+async function saveBase() {
+  syncFormToData();
+  const 编号 = document.getElementById('f_编号').value.trim();
+  const payload = {
+    编号,
+    板块一: currentFormData.板块一,
+    板块二: currentFormData.板块二,
+    基底模板: currentFormData.基底模板 || '', // 保存时带上模板分组
+  };
+  let res;
+  if (editingBaseId) {
+    res = await fetch('/api/bases/' + encodeURIComponent(editingBaseId), {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+  } else {
+    res = await fetch('/api/bases', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+  }
+  const data = await res.json();
+  if (!res.ok) { alert('保存失败：' + (data.error || res.status)); return; }
+  if (data.duplicate) {
+    const ok = confirm(`编号 ${data.record.编号} 已存在。\n\n点击"确定"仍然保存，点击"取消"返回修改。`);
+    if (!ok) return;
+  }
+  closeBaseForm();
+  await loadAll();
+}
+
+function syncFormToData() {
+  const syncGroup = (fields, group, dataHolder) => {
+    for (const f of fields) {
+      if (!shouldShow(f, group, dataHolder)) continue;
+      const el = document.getElementById(`f_${group}_${f.name}`);
+      if (!el) continue;
+      if (f.type === 'select') {
+        const customEl = document.getElementById(`f_${group}_${f.name}_custom`);
+        if (el.value === '__other__') {
+          dataHolder[f.name] = customEl?.value || '';
+        } else {
+          dataHolder[f.name] = el.value;
+        }
+      } else {
+        dataHolder[f.name] = el.value;
+      }
+    }
+  };
+  syncGroup(SECTION1, '板块一', currentFormData.板块一);
+  syncGroup(SECTION2, '板块二', currentFormData.板块二);
+  
+  // 保存时记录模板分组
+  const tplSelect = document.getElementById('f_模板');
+  if (tplSelect) {
+    currentFormData.基底模板 = tplSelect.value || '';
+  }
+}
+
+async function deleteBase(id) {
+  if (!confirm(`确定删除基底 ${id} 吗？此操作不可恢复。`)) return;
+  await fetch('/api/bases/' + encodeURIComponent(id), { method: 'DELETE' });
+  await loadAll();
+}
+
+// ============================================================
+// 生长表单
+// ============================================================
+function openGrowthForm(fromBaseId = null, growthId = null) {
+  editingGrowthId = growthId;
+  editingGrowthFromBaseId = fromBaseId;
+  document.getElementById('growthModalTitle').textContent =
+    growthId ? `编辑生长参数 ${growthId}` : '新建生长参数';
+
+  if (growthId) {
+    const g = allGrowths.find(x => x.生长编号 === growthId);
+    currentGrowthData = JSON.parse(JSON.stringify({
+      参与基底编号: g?.参与基底编号 || [],
+      板块三: g?.板块三 || {},
+      板块三附加: {},
+    }));
+    if (fromBaseId) {
+      const b = allBases.find(x => x.编号 === fromBaseId);
+      currentGrowthData.板块三附加 = JSON.parse(JSON.stringify(b?.板块三附加 || {}));
+    }
+  } else {
+    currentGrowthData = {
+      参与基底编号: fromBaseId ? [fromBaseId] : [],
+      板块三: {},
+      板块三附加: {},
+    };
+  }
+
+  renderBaseChecklist(growthId);
+  updateGrowthCopySelect();
+  renderGrowthForm();
+  document.getElementById('growthModalMask').classList.add('show');
+}
+
+function renderBaseChecklist(editingGrowthId) {
+  const container = document.getElementById('baseChecklist');
+  if (allBases.length === 0) {
+    container.innerHTML = '<div style="color:#95a5a6;padding:10px">还没有基底，请先新建基底</div>';
+    return;
+  }
+  const html = allBases.map(b => {
+    const occupiedBy = allGrowths.find(g =>
+      (g.参与基底编号 || []).includes(b.编号) && g.生长编号 !== editingGrowthId
+    );
+    const disabled = occupiedBy ? 'disabled' : '';
+    const checked = currentGrowthData.参与基底编号.includes(b.编号) ? 'checked' : '';
+    const note = occupiedBy ? ` <span style="color:#e74c3c;font-size:12px">（已用于 ${occupiedBy.生长编号}）</span>` : '';
+    return `
+      <label>
+        <input type="checkbox" value="${esc(b.编号)}" ${checked} ${disabled}
+          onchange="onBaseCheckChange(this)">
+        <span>${esc(b.编号)}${b.板块一?.基底类型 ? ' · ' + esc(b.板块一.基底类型) : ''}${b.板块一?.基底品牌 ? ' · ' + esc(b.板块一.基底品牌) : ''}${note}</span>
+      </label>`;
+  }).join('');
+  container.innerHTML = html;
+}
+
+function onBaseCheckChange(cb) {
+  const id = cb.value;
+  if (cb.checked) {
+    if (!currentGrowthData.参与基底编号.includes(id)) {
+      currentGrowthData.参与基底编号.push(id);
+    }
+  } else {
+    currentGrowthData.参与基底编号 = currentGrowthData.参与基底编号.filter(x => x !== id);
+  }
+}
+
+function closeGrowthForm() {
+  document.getElementById('growthModalMask').classList.remove('show');
+  editingGrowthId = null;
+  editingGrowthFromBaseId = null;
+  currentGrowthData = { 参与基底编号: [], 板块三: {}, 板块三附加: {} };
+}
+
+async function saveGrowth() {
+  syncGrowthFormToData();
+  if (currentGrowthData.参与基底编号.length === 0) {
+    alert('请至少选择一个参与基底');
+    return;
+  }
+
+  const growthPayload = {
+    参与基底编号: currentGrowthData.参与基底编号,
+    板块三: currentGrowthData.板块三,
+  };
+  let res;
+  if (editingGrowthId) {
+    res = await fetch('/api/growths/' + encodeURIComponent(editingGrowthId), {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(growthPayload),
+    });
+  } else {
+    res = await fetch('/api/growths', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(growthPayload),
+    });
+  }
+  if (!res.ok) { alert('保存失败（生长参数）：' + res.status); return; }
+
+  if (editingGrowthFromBaseId) {
+    await fetch('/api/bases/' + encodeURIComponent(editingGrowthFromBaseId) + '/extra', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ 板块三附加: currentGrowthData.板块三附加 }),
+    });
+  }
+
+  closeGrowthForm();
+  await loadAll();
+}
+
+function syncGrowthFormToData() {
+  for (const f of SECTION3_GROWTH_PARAMS) {
+    if (!shouldShow(f, '板块三', currentGrowthData.板块三)) continue;
+    const el = document.getElementById(`f_板块三_${f.name}`);
+    if (!el) continue;
+    if (f.type === 'select') {
+      const customEl = document.getElementById(`f_板块三_${f.name}_custom`);
+      if (el.value === '__other__') {
+        currentGrowthData.板块三[f.name] = customEl?.value || '';
+      } else {
+        currentGrowthData.板块三[f.name] = el.value;
+      }
+    } else {
+      currentGrowthData.板块三[f.name] = el.value;
+    }
+  }
+  for (const f of SECTION3_BASE_EXTRA) {
+    const el = document.getElementById(`f_板块三附加_${f.name}`);
+    if (!el) continue;
+    if (f.type === 'select') {
+      const customEl = document.getElementById(`f_板块三附加_${f.name}_custom`);
+      if (el.value === '__other__') {
+        currentGrowthData.板块三附加[f.name] = customEl?.value || '';
+      } else {
+        currentGrowthData.板块三附加[f.name] = el.value;
+      }
+    } else {
+      currentGrowthData.板块三附加[f.name] = el.value;
+    }
+  }
+}
+
+function updateGrowthCopySelect() {
+  const sel = document.getElementById('f_复制生长');
+  if (!sel) return;
+  sel.innerHTML = '<option value="">（不复制）</option>' +
+    allGrowths.map(g => {
+      const bases = (g.参与基底编号 || []).join(', ');
+      return `<option value="${esc(g.生长编号)}">${esc(g.生长编号)} · 基底: ${esc(bases)}</option>`;
+    }).join('');
+}
+
+function copyFromGrowth() {
+  const gid = document.getElementById('f_复制生长').value;
+  if (!gid) return;
+  const g = allGrowths.find(x => x.生长编号 === gid);
+  if (!g) return;
+  const skipList = COPY_SKIP_FIELDS.join('、');
+  if (!confirm(`将用 ${gid} 的板块三信息覆盖当前表单（参与基底不变），继续吗？\n（不复制：${skipList}）`)) {
+    document.getElementById('f_复制生长').value = '';
+    return;
+  }
+  const copied = JSON.parse(JSON.stringify(g.板块三 || {}));
+  currentGrowthData.板块三 = copied;
+  renderGrowthForm();
+  document.getElementById('f_复制生长').value = '';
+}
+
+// ============================================================
+// 生长参数管理
+// ============================================================
+function openGrowthManager() {
+  renderGrowthManager();
+  document.getElementById('growthManagerModalMask').classList.add('show');
+}
+function closeGrowthManager() {
+  document.getElementById('growthManagerModalMask').classList.remove('show');
+}
+
+function renderGrowthManager() {
+  const container = document.getElementById('growthManagerContainer');
+  if (allGrowths.length === 0) {
+    container.innerHTML = '<div class="empty-state"><div class="big">⚙️</div><div>还没有生长参数</div></div>';
+    return;
+  }
+  const sorted = [...allGrowths].sort((a, b) => {
+    return (a.生长编号 || '').localeCompare(b.生长编号 || '');
+  });
+  container.innerHTML = sorted.map(g => {
+    const bases = g.参与基底编号 || [];
+    const dev = g.板块三?.CVD设备 || '';
+    const chips = bases.map(bid =>
+      `<span class="base-chip">${esc(bid)}<span class="chip-del" onclick="quickRemoveBase('${esc(g.生长编号)}','${esc(bid)}')" title="从此生长参数移除">×</span></span>`
+    ).join('');
+    return `
+      <div class="growth-mgr-item">
+        <div class="row1">
+          <div>
+            <span class="gid">${esc(g.生长编号)}</span>
+            ${dev ? `<span class="gmeta" style="margin-left:10px">CVD设备: ${esc(dev)}</span>` : ''}
+          </div>
+          <div class="gmeta">关联 ${bases.length} 个基底</div>
+        </div>
+        <div class="bases-list">${chips || '<span style="color:#bdc3c7;font-size:12px">（暂无关联基底）</span>'}</div>
+        <div class="actions">
+          <button class="btn btn-primary btn-sm" onclick="openReassignModal('${esc(g.生长编号)}')">改绑基底</button>
+          <button class="btn btn-warn btn-sm" onclick="openRenameModal('${esc(g.生长编号)}')">改名</button>
+          <button class="btn btn-ghost btn-sm" title="编辑日志" onclick="openHistory('growth','${esc(g.生长编号)}')">📜</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteGrowthFromManager('${esc(g.生长编号)}')">删除此生长参数</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+async function quickRemoveBase(growthId, baseId) {
+  if (!confirm(`从 ${growthId} 中移除 ${baseId} 吗？（${baseId} 将变为"未生长"状态）`)) return;
+  const g = allGrowths.find(x => x.生长编号 === growthId);
+  if (!g) return;
+  const newBases = (g.参与基底编号 || []).filter(x => x !== baseId);
+  const res = await fetch('/api/reassign-growth', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ growth_id: growthId, base_ids: newBases }),
+  });
+  if (!res.ok) { alert('操作失败'); return; }
+  await loadAll();
+  renderGrowthManager();
+}
+
+function openReassignModal(growthId) {
+  reassignGrowthId = growthId;
+  document.getElementById('reassignTitle').textContent = `改绑基底 - ${growthId}`;
+  const g = allGrowths.find(x => x.生长编号 === growthId);
+  const currentBases = g?.参与基底编号 || [];
+  const container = document.getElementById('reassignChecklist');
+  if (allBases.length === 0) {
+    container.innerHTML = '<div style="color:#95a5a6;padding:10px">还没有任何基底</div>';
+  } else {
+    const html = allBases.map(b => {
+      const isChecked = currentBases.includes(b.编号);
+      const owner = allGrowths.find(gg => (gg.参与基底编号 || []).includes(b.编号));
+      const ownerNote = owner && owner.生长编号 !== growthId
+        ? `<span style="color:#e67e22;font-size:12px">（当前属于 ${owner.生长编号}，勾选后会自动从 ${owner.生长编号} 移除）</span>`
+        : '';
+      return `
+        <label>
+          <input type="checkbox" value="${esc(b.编号)}" ${isChecked ? 'checked' : ''}>
+          <span>${esc(b.编号)}${b.板块一?.基底类型 ? ' · ' + esc(b.板块一.基底类型) : ''}${b.板块一?.基底品牌 ? ' · ' + esc(b.板块一.基底品牌) : ''} ${ownerNote}</span>
+        </label>`;
+    }).join('');
+    container.innerHTML = html;
+  }
+  document.getElementById('reassignModalMask').classList.add('show');
+}
+
+function closeReassignModal() {
+  document.getElementById('reassignModalMask').classList.remove('show');
+  reassignGrowthId = null;
+}
+
+async function confirmReassign() {
+  if (!reassignGrowthId) return;
+  const checked = [];
+  document.querySelectorAll('#reassignChecklist input[type=checkbox]:checked').forEach(cb => {
+    checked.push(cb.value);
+  });
+  const res = await fetch('/api/reassign-growth', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ growth_id: reassignGrowthId, base_ids: checked }),
+  });
+  if (!res.ok) { alert('保存失败'); return; }
+  closeReassignModal();
+  await loadAll();
+  renderGrowthManager();
+}
+
+async function deleteGrowthFromManager(growthId) {
+  const g = allGrowths.find(x => x.生长编号 === growthId);
+  const bases = g?.参与基底编号 || [];
+  let msg = `确定删除生长参数 ${growthId} 吗？`;
+  if (bases.length > 0) {
+    msg += `\n\n注意：以下 ${bases.length} 个基底会变成"未生长"状态：\n${bases.join('、')}`;
+  }
+  if (!confirm(msg)) return;
+  const res = await fetch('/api/growths/' + encodeURIComponent(growthId), { method: 'DELETE' });
+  if (!res.ok) { alert('删除失败'); return; }
+  await loadAll();
+  renderGrowthManager();
+}
+
+function openRenameModal(growthId) {
+  renameOldId = growthId;
+  document.getElementById('renameOldId').value = growthId;
+  document.getElementById('renameNewId').value = growthId;
+  document.getElementById('renameError').textContent = '';
+  document.getElementById('renameModalMask').classList.add('show');
+  setTimeout(() => document.getElementById('renameNewId').focus(), 100);
+}
+
+function closeRenameModal() {
+  document.getElementById('renameModalMask').classList.remove('show');
+  renameOldId = null;
+}
+
+async function confirmRename() {
+  const newId = document.getElementById('renameNewId').value.trim();
+  const errEl = document.getElementById('renameError');
+  errEl.textContent = '';
+  if (!newId) { errEl.textContent = '请输入新编号'; return; }
+  if (!/^G\d+$/.test(newId)) { errEl.textContent = '格式必须为 G + 数字，如 G001'; return; }
+  const res = await fetch('/api/rename-growth', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ old_id: renameOldId, new_id: newId }),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    errEl.textContent = data.error || '改名失败';
+    return;
+  }
+  closeRenameModal();
+  await loadAll();
+  renderGrowthManager();
+}
+
+// ============================================================
+// 结果表单
+// ============================================================
+function openResultForm(baseId) {
+  editingResultId = baseId;
+  const r = getResultOfBase(baseId);
+  document.getElementById('resultModalTitle').textContent = `填写生长结果 - ${baseId}`;
+  currentResultData = { 板块四: JSON.parse(JSON.stringify(r?.板块四 || {})) };
+  renderResultForm();
+  document.getElementById('resultModalMask').classList.add('show');
+}
+
+function closeResultForm() {
+  document.getElementById('resultModalMask').classList.remove('show');
+  editingResultId = null;
+  currentResultData = { 板块四: {} };
+}
+
+async function saveResult() {
+  syncResultFormToData();
+  if (!editingResultId) return;
+  const res = await fetch('/api/results/' + encodeURIComponent(editingResultId), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ 板块四: currentResultData.板块四 }),
+  });
+  if (!res.ok) { alert('保存失败：' + res.status); return; }
+  closeResultForm();
+  await loadAll();
+}
+
+function syncResultFormToData() {
+  for (const f of SECTION4) {
+    if (!shouldShow(f, '板块四', currentResultData.板块四)) continue;
+    const el = document.getElementById(`f_板块四_${f.name}`);
+    if (!el) continue;
+    if (f.type === 'select') {
+      const customEl = document.getElementById(`f_板块四_${f.name}_custom`);
+      if (el.value === '__other__') {
+        currentResultData.板块四[f.name] = customEl?.value || '';
+      } else {
+        currentResultData.板块四[f.name] = el.value;
+      }
+    } else {
+      currentResultData.板块四[f.name] = el.value;
+    }
+  }
+}
+
+// ============================================================
+// 模板
+// ============================================================
+function updateTemplateSelect() {
+  const sel = document.getElementById('f_模板');
+  if (!sel) return;
+  sel.innerHTML = '<option value="">（不使用模板）</option>' +
+    allTemplates.map(t => `<option value="${esc(t.名称)}">${esc(t.名称)}</option>`).join('');
+}
+
+function applyTemplate() {
+  const name = document.getElementById('f_模板').value;
+  if (!name) return;
+  const t = allTemplates.find(x => x.名称 === name);
+  if (!t) return;
+  if (!confirm(`将用模板"${name}"覆盖当前板块一、二的表单内容，继续吗？`)) return;
+  currentFormData = JSON.parse(JSON.stringify({
+    板块一: t.板块一 || {},
+    板块二: t.板块二 || {},
+  }));
+  // 选择了模板即固定模板归属，之后修改任何内容（含备注）都不会清除
+  currentFormData.基底模板 = name;
+  renderBaseForm();
+}
+
+function saveAsTemplate() {
+  syncFormToData();
+  document.getElementById('templateNameInput').value = '';
+  document.getElementById('templateNameModalMask').classList.add('show');
+  setTimeout(() => document.getElementById('templateNameInput').focus(), 100);
+}
+
+function closeTemplateNameModal() {
+  document.getElementById('templateNameModalMask').classList.remove('show');
+}
+
+async function confirmSaveAsTemplate() {
+  const name = document.getElementById('templateNameInput').value.trim();
+  if (!name) { alert('请输入模板名称'); return; }
+  await fetch('/api/templates', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      名称: name,
+      板块一: currentFormData.板块一,
+      板块二: currentFormData.板块二,
+    }),
+  });
+  closeTemplateNameModal();
+  alert('模板已保存');
+  const res = await fetch('/api/templates').then(r => r.json());
+  allTemplates = res.templates || [];
+  updateTemplateSelect();
+}
+
+function openUpdateTemplateModal() {
+  if (allTemplates.length === 0) {
+    alert('还没有任何模板，请先用"保存为新模板"创建一个');
+    return;
+  }
+  syncFormToData();
+  const sel = document.getElementById('updateTemplateSelect');
+  sel.innerHTML = allTemplates.map(t =>
+    `<option value="${esc(t.名称)}">${esc(t.名称)}</option>`
+  ).join('');
+  document.getElementById('updateTemplateModalMask').classList.add('show');
+}
+
+function closeUpdateTemplateModal() {
+  document.getElementById('updateTemplateModalMask').classList.remove('show');
+}
+
+async function confirmUpdateTemplate() {
+  const name = document.getElementById('updateTemplateSelect').value;
+  if (!name) return;
+  if (!confirm(`确定用当前表单内容覆盖模板"${name}"吗？此操作不可撤销。`)) return;
+  await fetch('/api/templates/' + encodeURIComponent(name), { method: 'DELETE' });
+  await fetch('/api/templates', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      名称: name,
+      板块一: currentFormData.板块一,
+      板块二: currentFormData.板块二,
+    }),
+  });
+  const res = await fetch('/api/templates').then(r => r.json());
+  allTemplates = res.templates || [];
+  updateTemplateSelect();
+  closeUpdateTemplateModal();
+  alert(`模板"${name}"已更新`);
+}
+
+function openTemplateManager() {
+  const list = document.getElementById('templateList');
+  if (allTemplates.length === 0) {
+    list.innerHTML = '<div style="padding:20px;color:#95a5a6;text-align:center">暂无模板</div>';
+  } else {
+    list.innerHTML = allTemplates.map((t, i) => `
+      <div class="template-item">
+        <span class="name">${esc(t.名称)}</span>
+        <button class="btn btn-ghost btn-sm" title="上移" ${i === 0 ? 'disabled' : ''} onclick="moveTemplate('${esc(t.名称)}',-1)">↑</button>
+        <button class="btn btn-ghost btn-sm" title="下移" ${i === allTemplates.length - 1 ? 'disabled' : ''} onclick="moveTemplate('${esc(t.名称)}',1)">↓</button>
+        <button class="btn btn-primary btn-sm" onclick="openEditTemplate('${esc(t.名称)}')">编辑内容</button>
+        <button class="btn btn-ghost btn-sm" onclick="renameTemplate('${esc(t.名称)}')">改名</button>
+        <button class="btn btn-ghost btn-sm" title="编辑日志" onclick="openHistory('template','${esc(t.名称)}')">📜</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteTemplate('${esc(t.名称)}')">删除</button>
+      </div>
+    `).join('');
+  }
+  document.getElementById('templateModalMask').classList.add('show');
+}
+function closeTemplateManager() {
+  document.getElementById('templateModalMask').classList.remove('show');
+}
+async function deleteTemplate(name) {
+  if (!confirm(`确定删除模板"${name}"吗？`)) return;
+  await fetch('/api/templates/' + encodeURIComponent(name), { method: 'DELETE' });
+  const res = await fetch('/api/templates').then(r => r.json());
+  allTemplates = res.templates || [];
+  updateTemplateSelect();
+  openTemplateManager();
+}
+
+// 模板上移/下移（只改顺序，不动内容）
+async function moveTemplate(name, dir) {
+  const i = allTemplates.findIndex(t => t.名称 === name);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= allTemplates.length) return;
+  const tmp = allTemplates[i];
+  allTemplates[i] = allTemplates[j];
+  allTemplates[j] = tmp;
+  await fetch('/api/templates/reorder', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ order: allTemplates.map(t => t.名称) }),
+  });
+  updateTemplateSelect();
+  openTemplateManager();
+}
+
+// ============================================================
+// 编辑日志查看
+// ============================================================
+async function openHistory(entityType, entityId) {
+  const titles = { template: '模板', base: '样品', growth: '生长参数' };
+  document.getElementById('historyTitle').textContent =
+    `编辑日志 · ${titles[entityType] || entityType} ${entityId}`;
+  const body = document.getElementById('historyBody');
+  body.innerHTML = '<div style="color:#95a5a6;padding:16px;text-align:center">加载中…</div>';
+  document.getElementById('historyModalMask').classList.add('show');
+  const res = await fetch(`/api/history/${entityType}/${encodeURIComponent(entityId)}`).then(r => r.json()).catch(() => null);
+  const list = (res && res.history) || [];
+  if (!list.length) {
+    body.innerHTML = '<div style="color:#95a5a6;padding:16px;text-align:center">暂无记录（日志功能上线前的操作不追溯）</div>';
+    return;
+  }
+  const actionMap = { create: '🆕 新建', update: '✏️ 修改', delete: '🗑 删除' };
+  body.innerHTML = list.map(h => {
+    const changes = (h.changes || []);
+    const rows = changes.map(c => `
+      <tr>
+        <td style="padding:3px 8px;border:1px solid #eef1f6;white-space:nowrap">${esc(c.field)}</td>
+        <td style="padding:3px 8px;border:1px solid #eef1f6;color:#c0392b">${esc(c.from) || '<span style="color:#bdc3c7">（空）</span>'}</td>
+        <td style="padding:3px 8px;border:1px solid #eef1f6;color:#27ae60">${esc(c.to) || '<span style="color:#bdc3c7">（空）</span>'}</td>
+      </tr>`).join('');
+    return `
+      <div style="border:1px solid #eef1f6;border-radius:6px;padding:8px 10px;margin-bottom:8px">
+        <div style="font-size:13px;margin-bottom:4px">
+          <b>${actionMap[h.action] || esc(h.action)}</b>
+          <span style="color:#95a5a6;margin-left:8px">${esc(h.time)}</span>
+        </div>
+        ${rows ? `<table style="border-collapse:collapse;font-size:12px;width:100%">
+          <tr style="color:#95a5a6"><th style="text-align:left;padding:3px 8px">字段</th><th style="text-align:left;padding:3px 8px">修改前</th><th style="text-align:left;padding:3px 8px">修改后</th></tr>
+          ${rows}</table>` : ''}
+      </div>`;
+  }).join('');
+}
+
+// ============================================================
+// 模板：改名 / 编辑内容（含同步已建样品、退出脏检查）
+// ============================================================
+let editingTemplateName = null;
+let editTplSnapshot = '';
+
+async function renameTemplate(oldName) {
+  const newName = (prompt(`将模板「${oldName}」改名为：`, oldName) || '').trim();
+  if (!newName || newName === oldName) return;
+  if (allTemplates.some(t => t.名称 === newName)) { alert('已存在同名模板'); return; }
+  const t = allTemplates.find(x => x.名称 === oldName);
+  if (!t) return;
+  // 后端原地更新接口：改名并保持模板在列表中的位置
+  await fetch('/api/templates/' + encodeURIComponent(oldName), {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ 名称: newName, 板块一: t.板块一 || {}, 板块二: t.板块二 || {} }),
+  });
+  // 同步更新所有归属该模板的基底的模板名（内容不动）
+  const affected = allBases.filter(b => b.基底模板 === oldName);
+  for (const b of affected) {
+    await fetch('/api/bases/' + encodeURIComponent(b.编号), {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ 编号: b.编号, 板块一: b.板块一 || {}, 板块二: b.板块二 || {}, 基底模板: newName }),
+    });
+  }
+  await loadAll();
+  const res = await fetch('/api/templates').then(r => r.json());
+  allTemplates = res.templates || [];
+  updateTemplateSelect();
+  openTemplateManager();
+  alert(`已改名为「${newName}」${affected.length ? `，并同步更新了 ${affected.length} 个基底的模板归属` : ''}`);
+}
+
+function renderEditTemplateForm() {
+  document.getElementById('editTplS1').innerHTML =
+    renderFields(SECTION1, '板块一', currentFormData.板块一);
+  document.getElementById('editTplS2').innerHTML =
+    renderFields(SECTION2, '板块二', currentFormData.板块二);
+}
+
+function editTplContentStr() {
+  syncFormToData();
+  return JSON.stringify({ 板块一: currentFormData.板块一 || {}, 板块二: currentFormData.板块二 || {} });
+}
+
+function openEditTemplate(name) {
+  const t = allTemplates.find(x => x.名称 === name);
+  if (!t) return;
+  editingTemplateName = name;
+  currentFormData = JSON.parse(JSON.stringify({
+    板块一: t.板块一 || {},
+    板块二: t.板块二 || {},
+    基底模板: name,
+  }));
+  renderEditTemplateForm();
+  editTplSnapshot = editTplContentStr();
+  document.getElementById('editTemplateTitle').textContent = `编辑模板内容：${name}`;
+  document.getElementById('editTemplateModalMask').classList.add('show');
+}
+
+function reallyCloseEditTemplate() {
+  document.getElementById('editTemplateModalMask').classList.remove('show');
+  document.getElementById('editTplSaveModalMask').classList.remove('show');
+  editingTemplateName = null;
+  editTplSnapshot = '';
+  currentFormData = { 板块一: {}, 板块二: {} };
+}
+
+// 退出：有改动则弹出保存提示，无改动直接退出
+function closeEditTemplate() {
+  if (!editingTemplateName) return;
+  if (editTplContentStr() !== editTplSnapshot) {
+    showEditTplSaveOptions(true);
+  } else {
+    reallyCloseEditTemplate();
+  }
+}
+
+function showEditTplSaveOptions(fromExit) {
+  const affected = allBases.filter(b => b.基底模板 === editingTemplateName).length;
+  document.getElementById('editTplSaveTip').textContent = fromExit
+    ? `模板内容已修改。当前有 ${affected} 个已建立样品归属该模板，请选择保存方式：`
+    : `当前有 ${affected} 个已建立样品归属该模板，请选择保存方式：`;
+  // 只有"退出"路径才需要"不保存直接退出"按钮
+  document.getElementById('editTplDiscardBtn').style.display = fromExit ? '' : 'none';
+  document.getElementById('editTplSaveModalMask').classList.add('show');
+}
+
+async function saveEditTemplate(mode) {
+  const name = editingTemplateName;
+  if (!name) return;
+  if (mode === 'discard') { reallyCloseEditTemplate(); return; }
+
+  syncFormToData();
+  const s1 = JSON.parse(JSON.stringify(currentFormData.板块一 || {}));
+  const s2 = JSON.parse(JSON.stringify(currentFormData.板块二 || {}));
+
+  // 保存模板本体（原地更新，保持列表位置）
+  await fetch('/api/templates/' + encodeURIComponent(name), {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ 名称: name, 板块一: s1, 板块二: s2 }),
+  });
+
+  let synced = 0;
+  if (mode === 'all' || mode === 'noRemark') {
+    const affected = allBases.filter(b => b.基底模板 === name);
+    for (const b of affected) {
+      const ns1 = JSON.parse(JSON.stringify(s1));
+      const ns2 = JSON.parse(JSON.stringify(s2));
+      if (mode === 'noRemark') {
+        // 备注类字段保留各样品自己的值，不同步
+        for (const [ns, oldData] of [[ns1, b.板块一 || {}], [ns2, b.板块二 || {}]]) {
+          for (const k of Object.keys(ns)) {
+            if (k.includes('备注')) {
+              if (oldData[k] !== undefined && oldData[k] !== null && oldData[k] !== '') ns[k] = oldData[k];
+              else delete ns[k];
+            }
+          }
+        }
+      }
+      await fetch('/api/bases/' + encodeURIComponent(b.编号), {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 编号: b.编号, 板块一: ns1, 板块二: ns2, 基底模板: name }),
+      });
+      synced++;
+    }
+  }
+
+  reallyCloseEditTemplate();
+  await loadAll();
+  const res = await fetch('/api/templates').then(r => r.json());
+  allTemplates = res.templates || [];
+  updateTemplateSelect();
+  openTemplateManager();
+  alert(`模板「${name}」已保存${synced ? `，已同步 ${synced} 个样品` : '（未更改已建立样品）'}`);
+}
+
+// ============================================================
+// 事件记录
+// ============================================================
+function openEventsModal() {
+  renderEventsList();
+  document.getElementById('eventsModalMask').classList.add('show');
+}
+function closeEventsModal() {
+  document.getElementById('eventsModalMask').classList.remove('show');
+}
+
+function renderEventsList() {
+  const container = document.getElementById('eventsListContainer');
+  if (allEvents.length === 0) {
+    container.innerHTML = '<div class="empty-state"><div class="big">📝</div><div>还没有任何事件，点击右上角"新建事件"开始</div></div>';
+    return;
+  }
+  const sorted = [...allEvents].sort((a, b) => {
+    const da = `${a.事件日期 || ''} ${a.事件时间 || ''}`;
+    const db = `${b.事件日期 || ''} ${b.事件时间 || ''}`;
+    return db.localeCompare(da);
+  });
+  container.innerHTML = sorted.map(ev => renderEventCard(ev)).join('');
+}
+
+function renderEventCard(ev) {
+  const evType = ev.事件类型 || '';
+  const customType = ev.自定义类型 || '';
+  const typeDisplay = evType === '其他' && customType ? `其他 · ${customType}` : evType;
+  let cardClass = 'event-card';
+  if (evType === '更换乙醇并清洁乙醇罐') cardClass += ' type-change';
+  else if (evType === '异常') cardClass += ' type-error';
+  else if (evType === '其他') cardClass += ' type-other';
+
+  const dt = fmtDateTime(ev.事件日期, ev.事件时间);
+
+  let thumbsHtml = '';
+  const thumbs = [];
+  for (const k of EVENT_IMG_FIELDS) {
+    const arr = ev[k] || [];
+    if (Array.isArray(arr)) {
+      for (const p of arr) {
+        if (p) thumbs.push({ fieldKey: k, relPath: p });
+      }
+    }
+  }
+  if (thumbs.length > 0) {
+    thumbsHtml = '<div class="event-thumbs">' + thumbs.map(t =>
+      `<img src="${attachUrl(t.relPath)}" style="width:48px;height:48px;object-fit:cover;border-radius:4px;border:1px solid #ddd;cursor:pointer"
+        onclick="openEventImageViewer('${esc(ev.事件编号)}','${esc(t.fieldKey)}','${esc(t.relPath)}')"
+        title="${esc(t.fieldKey)}">`
+    ).join('') + '</div>';
+  }
+
+  return `
+    <div class="${cardClass}">
+      <div class="info">
+        <div class="row1">
+          <div>
+            <span class="event-id">${esc(ev.事件编号)}</span>
+            <span class="event-type">${esc(typeDisplay)}</span>
+          </div>
+          <div class="event-datetime">${esc(dt)}</div>
+        </div>
+        <div class="event-desc">${esc(ev.事件描述 || '')}</div>
+        ${thumbsHtml}
+      </div>
+      <div class="event-actions">
+        <button class="btn btn-ghost btn-sm" onclick="viewEventDetail('${esc(ev.事件编号)}')">查看</button>
+        <button class="btn btn-primary btn-sm" onclick="openEventForm('${esc(ev.事件编号)}')">编辑</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteEvent('${esc(ev.事件编号)}')">删除</button>
+      </div>
+    </div>
+  `;
+}
+
+function genTempEventFolder() {
+  const ts = Date.now();
+  const rnd = Math.floor(Math.random() * 10000);
+  return `temp_${ts}_${rnd}`;
+}
+
+function openEventForm(eventId = null) {
+  editingEventId = eventId;
+  document.getElementById('eventFormTitle').textContent = eventId ? `编辑事件 ${eventId}` : '新建事件';
+
+  if (eventId) {
+    const ev = allEvents.find(x => x.事件编号 === eventId);
+    currentEventData = JSON.parse(JSON.stringify(ev || {}));
+    tempEventFolder = null;
+  } else {
+    currentEventData = {};
+    tempEventFolder = genTempEventFolder();
+  }
+
+  for (const k of EVENT_IMG_FIELDS) {
+    if (!Array.isArray(currentEventData[k])) {
+      currentEventData[k] = currentEventData[k] ? [currentEventData[k]] : [];
+    }
+  }
+
+  document.getElementById('ev_事件类型').value = currentEventData.事件类型 || '';
+  document.getElementById('ev_自定义类型').value = currentEventData.自定义类型 || '';
+  document.getElementById('ev_炉子').value = currentEventData.炉子 || '';
+  document.getElementById('ev_炉子_custom').value = '';
+  document.getElementById('ev_炉子_custom').style.display = 'none';
+  document.getElementById('ev_更换前乙醇状态').value = currentEventData.更换前乙醇状态 || '';
+  document.getElementById('ev_更换后乙醇状态').value = currentEventData.更换后乙醇状态 || '';
+  document.getElementById('ev_更换乙醇试剂厂家').value = currentEventData.更换乙醇试剂厂家 || '';
+  document.getElementById('ev_乙醇试剂状态').value = currentEventData.乙醇试剂状态 || '';
+  document.getElementById('ev_乙醇试剂状态_custom').value = '';
+  document.getElementById('ev_乙醇试剂状态_custom').style.display = 'none';
+  document.getElementById('ev_购买日期').value = currentEventData.购买日期 || '';
+  document.getElementById('ev_到货日期').value = currentEventData.到货日期 || '';
+  document.getElementById('ev_到货时间').value = currentEventData.到货时间 || '';
+  document.getElementById('ev_开封日期').value = currentEventData.开封日期 || '';
+  document.getElementById('ev_纯度等级').value = currentEventData.纯度等级 || '';
+  document.getElementById('ev_事件日期').value = currentEventData.事件日期 || fmtDate(new Date());
+  document.getElementById('ev_事件时间').value = currentEventData.事件时间 || fmtTime(new Date());
+  document.getElementById('ev_事件描述').value = currentEventData.事件描述 || '';
+  document.getElementById('ev_备注').value = currentEventData.备注 || '';
+
+  for (const k of EVENT_IMG_FIELDS) {
+    renderEventImgPreview(k, currentEventData[k]);
+  }
+
+  onEventTypeChange();
+  onReagentStatusChange();
+
+  document.getElementById('eventFormModalMask').classList.add('show');
+
+  setTimeout(() => {
+    bindEventDropZones();
+  }, 50);
+}
+
+function closeEventForm() {
+  document.getElementById('eventFormModalMask').classList.remove('show');
+  editingEventId = null;
+  currentEventData = {};
+  tempEventFolder = null;
+}
+
+function onEventTypeChange() {
+  const type = document.getElementById('ev_事件类型').value;
+  const isChange = type === '更换乙醇并清洁乙醇罐';
+  document.getElementById('ev_changeFields').style.display = isChange ? 'block' : 'none';
+  document.getElementById('ev_自定义类型_wrap').style.display = (type === '其他') ? 'flex' : 'none';
+  onReagentStatusChange();
+}
+
+function onReagentStatusChange() {
+  const sel = document.getElementById('ev_乙醇试剂状态');
+  const customInput = document.getElementById('ev_乙醇试剂状态_custom');
+  const customWrapShown = sel.value === '__other__';
+  customInput.style.display = customWrapShown ? 'block' : 'none';
+  const status = customWrapShown ? customInput.value : sel.value;
+
+  const dateInput = document.getElementById('ev_开封日期');
+  const btnToday = document.getElementById('ev_开封日期_today');
+  const btnYesterday = document.getElementById('ev_开封日期_yesterday');
+  const hint = document.getElementById('ev_开封日期_hint');
+
+  if (status === '新开封') {
+    dateInput.disabled = true;
+    btnToday.disabled = true;
+    btnYesterday.disabled = true;
+    const eventDate = document.getElementById('ev_事件日期').value || fmtDate(new Date());
+    dateInput.value = eventDate;
+    hint.textContent = '规则：新开封时，开封日期自动等于事件日期。';
+    hint.classList.add('active');
+  } else if (status === '已开封，知晓开封日期') {
+    dateInput.disabled = false;
+    btnToday.disabled = false;
+    btnYesterday.disabled = false;
+    hint.textContent = '可手动选择开封日期，快捷键：今天 / 昨天。';
+    hint.classList.remove('active');
+  } else if (status === '已开封，不知开封日期') {
+    dateInput.disabled = true;
+    btnToday.disabled = true;
+    btnYesterday.disabled = true;
+    dateInput.value = '不知';
+    hint.textContent = '规则：已开封但不知开封日期时，本字段自动为"不知"。';
+    hint.classList.add('active');
+  } else if (customWrapShown || status === '其他') {
+    dateInput.disabled = true;
+    btnToday.disabled = true;
+    btnYesterday.disabled = true;
+    dateInput.value = '';
+    hint.textContent = '规则：选择"其他"时，开封日期留空。';
+    hint.classList.remove('active');
+  } else {
+    dateInput.disabled = true;
+    btnToday.disabled = true;
+    btnYesterday.disabled = true;
+    hint.textContent = '';
+    hint.classList.remove('active');
+  }
+}
+
+function onEventDateChange() {
+  const status = document.getElementById('ev_乙醇试剂状态').value;
+  if (status === '新开封') {
+    const eventDate = document.getElementById('ev_事件日期').value || '';
+    document.getElementById('ev_开封日期').value = eventDate;
+  }
+}
+
+function setEvDate(fieldName, mode) {
+  const d = new Date();
+  if (mode === 'yesterday') d.setDate(d.getDate() - 1);
+  const val = fmtDate(d);
+  const el = document.getElementById('ev_' + fieldName);
+  if (el && !el.disabled) {
+    el.value = val;
+    if (fieldName === '事件日期') onEventDateChange();
+  }
+}
+
+function setEvTime(fieldName, mode) {
+  const d = new Date();
+  if (mode === 'minus10') d.setMinutes(d.getMinutes() - 10);
+  else if (mode === 'minus30') d.setMinutes(d.getMinutes() - 30);
+  const val = fmtTime(d);
+  const el = document.getElementById('ev_' + fieldName);
+  if (el) el.value = val;
+}
+
+function triggerEventImgUpload(fieldKey) {
+  eventUploadFieldKey = fieldKey;
+  const input = document.getElementById('eventImgInput');
+  input.value = '';
+  input.onchange = async () => {
+    const files = Array.from(input.files || []);
+    if (files.length === 0) return;
+    for (const file of files) {
+      await uploadOneEventImg(fieldKey, file);
+    }
+  };
+  input.click();
+}
+
+async function uploadOneEventImg(fieldKey, file) {
+  const folderName = editingEventId || tempEventFolder;
+  if (!folderName) {
+    alert('无法上传：缺少事件编号或临时标识');
+    return false;
+  }
+  const fd = new FormData();
+  fd.append('file', file);
+  try {
+    const res = await fetch(`/api/events/upload/${encodeURIComponent(folderName)}/${encodeURIComponent(fieldKey)}`, {
+      method: 'POST',
+      body: fd,
+    });
+    if (!res.ok) {
+      const txt = await res.text();
+      alert('上传失败：' + txt);
+      return false;
+    }
+    const data = await res.json();
+    if (!Array.isArray(currentEventData[fieldKey])) currentEventData[fieldKey] = [];
+    currentEventData[fieldKey].push(data.path);
+    bumpAttachVersion();
+    renderEventImgPreview(fieldKey, currentEventData[fieldKey]);
+    return true;
+  } catch (e) {
+    alert('上传出错：' + e);
+    return false;
+  }
+}
+
+function renderEventImgPreview(fieldKey, paths) {
+  const previewEl = document.getElementById(`ev_${fieldKey}_preview`);
+  if (!previewEl) return;
+  const arr = Array.isArray(paths) ? paths : (paths ? [paths] : []);
+  if (arr.length === 0) {
+    previewEl.innerHTML = '<span style="font-size:12px;color:#95a5a6">（未上传）</span>';
+    return;
+  }
+  previewEl.innerHTML = arr.map(p => `
+    <div class="ev-img-item">
+      <img src="${attachUrl(p)}" title="${esc(p.split('/').pop())}"
+        onclick="window.open('${attachUrl(p)}','_blank')">
+      <button type="button" class="ev-img-del" onclick="removeEventImg('${esc(fieldKey)}','${esc(p)}')" title="删除此图">×</button>
+    </div>
+  `).join('');
+}
+
+function removeEventImg(fieldKey, relPath) {
+  if (!confirm('确定删除这张图片吗？')) return;
+  if (!Array.isArray(currentEventData[fieldKey])) return;
+  currentEventData[fieldKey] = currentEventData[fieldKey].filter(p => p !== relPath);
+  bumpAttachVersion();
+  renderEventImgPreview(fieldKey, currentEventData[fieldKey]);
+  if (editingEventId) {
+    fetch('/api/events/delete-img', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        event_id: editingEventId,
+        field_key: fieldKey,
+        rel_path: relPath,
+      }),
+    });
+  }
+}
+
+async function saveEvent() {
+  const type = document.getElementById('ev_事件类型').value;
+  if (!type) { alert('请选择事件类型'); return; }
+
+  const data = {
+    事件类型: type,
+    自定义类型: type === '其他' ? document.getElementById('ev_自定义类型').value.trim() : '',
+    事件日期: document.getElementById('ev_事件日期').value,
+    事件时间: document.getElementById('ev_事件时间').value,
+    事件描述: document.getElementById('ev_事件描述').value.trim(),
+    备注: document.getElementById('ev_备注').value.trim(),
+  };
+
+  if (type === '更换乙醇并清洁乙醇罐') {
+    const selLuzi = document.getElementById('ev_炉子');
+    let luzi = selLuzi.value;
+    if (luzi === '__other__') luzi = document.getElementById('ev_炉子_custom').value.trim();
+    data.炉子 = luzi;
+    data.更换前乙醇状态 = document.getElementById('ev_更换前乙醇状态').value.trim();
+    data.更换后乙醇状态 = document.getElementById('ev_更换后乙醇状态').value.trim();
+    data.更换前乙醇状态图片 = currentEventData.更换前乙醇状态图片 || [];
+    data.更换后乙醇状态图片 = currentEventData.更换后乙醇状态图片 || [];
+    data.更换试剂图片 = currentEventData.更换试剂图片 || [];
+    data.更换乙醇试剂厂家 = document.getElementById('ev_更换乙醇试剂厂家').value.trim();
+    const selStatus = document.getElementById('ev_乙醇试剂状态');
+    let status = selStatus.value;
+    if (status === '__other__') status = document.getElementById('ev_乙醇试剂状态_custom').value.trim();
+    data.乙醇试剂状态 = status;
+    data.购买日期 = document.getElementById('ev_购买日期').value;
+    data.到货日期 = document.getElementById('ev_到货日期').value;
+    data.到货时间 = document.getElementById('ev_到货时间').value;
+    const kaifengEl = document.getElementById('ev_开封日期');
+    if (status === '新开封') {
+      data.开封日期 = data.事件日期 || '';
+    } else if (status === '已开封，不知开封日期') {
+      data.开封日期 = '不知';
+    } else if (status === '已开封，知晓开封日期') {
+      data.开封日期 = kaifengEl.value || '';
+    } else {
+      data.开封日期 = '';
+    }
+    data.纯度等级 = document.getElementById('ev_纯度等级').value;
+  }
+
+  if (!editingEventId && tempEventFolder) {
+    data._temp_folder = tempEventFolder;
+  }
+
+  let res;
+  if (editingEventId) {
+    res = await fetch('/api/events/' + encodeURIComponent(editingEventId), {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+  } else {
+    res = await fetch('/api/events', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+  }
+  if (!res.ok) { alert('保存失败：' + res.status); return; }
+  const saved = await res.json();
+  closeEventForm();
+  await loadAll();
+  renderEventsList();
+}
+
+async function deleteEvent(eventId) {
+  if (!confirm(`确定删除事件 ${eventId} 吗？`)) return;
+  await fetch('/api/events/' + encodeURIComponent(eventId), { method: 'DELETE' });
+  bumpAttachVersion();
+  await loadAll();
+  renderEventsList();
+}
+
+let currentDetailEventId = null;
+
+function viewEventDetail(eventId) {
+  const ev = allEvents.find(x => x.事件编号 === eventId);
+  if (!ev) return;
+  currentDetailEventId = eventId;
+  document.getElementById('eventDetailTitle').textContent = `事件详情 - ${ev.事件编号}`;
+
+  const rows = [];
+  const evType = ev.事件类型 || '';
+  const typeDisplay = evType === '其他' && ev.自定义类型 ? `其他 · ${ev.自定义类型}` : evType;
+  rows.push(['事件编号', ev.事件编号]);
+  rows.push(['事件类型', typeDisplay]);
+  rows.push(['事件日期', ev.事件日期 || '']);
+  rows.push(['事件时间', ev.事件时间 || '']);
+
+  if (evType === '更换乙醇并清洁乙醇罐') {
+    rows.push(['炉子', ev.炉子 || '']);
+    rows.push(['更换前乙醇状态', ev.更换前乙醇状态 || '']);
+    rows.push(['更换后乙醇状态', ev.更换后乙醇状态 || '']);
+    rows.push(['更换乙醇试剂厂家', ev.更换乙醇试剂厂家 || '']);
+    rows.push(['乙醇试剂状态', ev.乙醇试剂状态 || '']);
+    rows.push(['购买日期', ev.购买日期 || '']);
+    rows.push(['到货日期', ev.到货日期 || '']);
+    rows.push(['到货时间', ev.到货时间 || '']);
+    rows.push(['开封日期', ev.开封日期 || '']);
+    rows.push(['纯度等级', ev.纯度等级 || '']);
+  }
+  rows.push(['事件描述', ev.事件描述 || '']);
+  rows.push(['备注', ev.备注 || '']);
+
+  let html = rows.map(([k, v]) =>
+    `<div class="detail-row"><span class="k">${esc(k)}：</span><span class="v">${esc(v) || '<span style="color:#bdc3c7">（未填）</span>'}</span></div>`
+  ).join('');
+
+  let imgHtml = '';
+  for (const k of EVENT_IMG_FIELDS) {
+    const arr = ev[k] || [];
+    if (!Array.isArray(arr) || arr.length === 0) continue;
+    imgHtml += `<div style="font-weight:bold;color:#2c3e50;margin:8px 0 6px">${esc(k)}（${arr.length} 张）</div>`;
+    imgHtml += '<div class="detail-imgs">';
+    imgHtml += arr.map(p =>
+      `<img src="${attachUrl(p)}"
+        onclick="openEventImageViewer('${esc(ev.事件编号)}','${esc(k)}','${esc(p)}')">`
+    ).join('');
+    imgHtml += '</div>';
+  }
+  if (imgHtml) {
+    html += `<div class="detail-section">${imgHtml}</div>`;
+  }
+
+  document.getElementById('eventDetailContent').innerHTML = html;
+  document.getElementById('eventDetailModalMask').classList.add('show');
+}
+
+function closeEventDetail() {
+  document.getElementById('eventDetailModalMask').classList.remove('show');
+  currentDetailEventId = null;
+}
+
+function editEventFromDetail() {
+  const id = currentDetailEventId;
+  closeEventDetail();
+  if (id) openEventForm(id);
+}
+
+// ============================================================
+// 表格视图
+// ============================================================
+// 列定义：key 命名空间 = meta(基本信息) / s1(板块一) / s2(板块二) /
+// s3(板块三·生长参数) / s3e(板块三附加) / s4(板块四) / agg(图片标注聚合)
+const TABLE_COL_GROUPS = [
+  { group: '基本信息', cols: [
+    { key: 'meta.编号', label: '编号' },
+    { key: 'meta.基底模板', label: '基底模板' },
+    { key: 'meta.生长编号', label: '生长编号' },
+    { key: 'meta.Raman图片数', label: 'Raman图片数' },
+    { key: 'meta.SEM图片数', label: 'SEM图片数' },
+    { key: 'meta.AFM图片数', label: 'AFM图片数' },
+  ]},
+  { group: '板块一 · 基底信息', cols: SECTION1.map(f => ({ key: 's1.' + f.name, label: f.label || f.name, unit: f.unit })) },
+  { group: '板块二 · 基底处理', cols: SECTION2.map(f => ({ key: 's2.' + f.name, label: f.name, unit: f.unit, dep: f.dep })) },
+  { group: '板块三 · 生长程序', cols: SECTION3_GROWTH_PARAMS.map(f => ({ key: 's3.' + f.name, label: f.name, unit: f.unit, dep: f.dep })) },
+  { group: '板块三 · 基底附加', cols: SECTION3_BASE_EXTRA.map(f => ({ key: 's3e.' + f.name, label: f.name })) },
+  { group: '板块四 · 生长结果', cols: SECTION4.map(f => ({ key: 's4.' + f.name, label: f.name, unit: f.unit })) },
+  { group: '图片标注聚合', cols: AGG_FIELDS.map(f => ({ key: 'agg.' + f.name, label: f.name + '（从图片）' })) },
+];
+const TABLE_ALL_COLS = TABLE_COL_GROUPS.flatMap(g => g.cols);
+const TABLE_COL_MAP = {};
+for (const c of TABLE_ALL_COLS) TABLE_COL_MAP[c.key] = c;
+
+function getTableVisibleCols() {
+  if (!tableVisibleCols) {
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem('tableVisibleCols') || 'null'); } catch (e) {}
+    if (Array.isArray(saved)) {
+      tableVisibleCols = new Set(saved.filter(k => TABLE_COL_MAP[k]));
+    } else {
+      tableVisibleCols = new Set(TABLE_ALL_COLS.map(c => c.key)); // 默认全部字段
+    }
+  }
+  // 按统一定义顺序返回可见列
+  return TABLE_ALL_COLS.filter(c => tableVisibleCols.has(c.key));
+}
+
+function saveTableVisibleCols() {
+  localStorage.setItem('tableVisibleCols', JSON.stringify([...tableVisibleCols]));
+}
+
+// 依赖条件判断（与表单中的 dep 逻辑一致）
+function tvDepSatisfied(dep, data) {
+  if (!dep) return true;
+  for (const [k, v] of Object.entries(dep)) {
+    const allowed = Array.isArray(v) ? v : [v];
+    if (!allowed.includes(data[k])) return false;
+  }
+  return true;
+}
+
+// 取单元格值，返回 { text, na }。na=true 表示"不适用"（依赖条件未满足）
+function tableCellValue(b, col) {
+  const dot = col.key.indexOf('.');
+  const ns = col.key.slice(0, dot);
+  const field = col.key.slice(dot + 1);
+  const growth = getGrowthOfBase(b.编号);
+  const result = getResultOfBase(b.编号);
+  let v;
+
+  if (ns === 'meta') {
+    if (field === '编号') v = b.编号;
+    else if (field === '基底模板') v = b.基底模板;
+    else if (field === '生长编号') v = growth ? growth.生长编号 : '';
+    else {
+      const scan = allScans[b.编号] || {};
+      const t = field.replace('图片数', '');
+      v = ((scan[t] || {}).image || []).length;
+    }
+  } else if (ns === 's1') {
+    v = (b.板块一 || {})[field];
+  } else if (ns === 's2') {
+    const data = b.板块二 || {};
+    if (!tvDepSatisfied(col.dep, data)) return { text: '—', na: true };
+    v = data[field];
+  } else if (ns === 's3') {
+    if (!growth) return { text: '—', na: true };
+    const data = growth.板块三 || {};
+    if (!tvDepSatisfied(col.dep, data)) return { text: '—', na: true };
+    v = data[field];
+  } else if (ns === 's3e') {
+    v = (b.板块三附加 || {})[field];
+  } else if (ns === 's4') {
+    v = ((result || {}).板块四 || {})[field];
+  } else if (ns === 'agg') {
+    const agg = getAggregatedResults(b.编号, (result || {}).板块四 || {});
+    const info = agg[field];
+    v = info && info.fromImages.length
+      ? info.fromImages.map(x => formatAggValue(field, x)).join('；')
+      : '';
+  }
+
+  if (v === undefined || v === null || v === '') return { text: '', na: false };
+  let text = String(v);
+  if (col.unit) text += ' ' + col.unit;
+  return { text, na: false };
+}
+
+function toggleViewMode() {
+  viewMode = viewMode === 'table' ? 'cards' : 'table';
+  document.getElementById('viewToggleBtn').textContent =
+    viewMode === 'table' ? '🗂 卡片视图' : '📋 表格视图';
+  document.getElementById('tableViewContainer').style.display = viewMode === 'table' ? '' : 'none';
+  document.getElementById('cardsContainer').style.display = viewMode === 'table' ? 'none' : '';
+  renderCards();
+}
+
+function sortTable(key) {
+  if (tableSort && tableSort.key === key) {
+    if (tableSort.dir === 1) tableSort.dir = -1;
+    else tableSort = null; // 第三次点击取消排序
+  } else {
+    tableSort = { key, dir: 1 };
+  }
+  renderTableView();
+}
+
+function renderTableView() {
+  const wrap = document.getElementById('tvTableWrap');
+  const cols = getTableVisibleCols();
+  document.getElementById('tvColInfo').textContent =
+    `显示 ${cols.length} / ${TABLE_ALL_COLS.length} 个字段`;
+  renderTableTemplateSelect();
+
+  if (cols.length === 0) {
+    wrap.innerHTML = '<div style="padding:30px;text-align:center;color:#95a5a6">未选择任何字段，请点击上方「选择显示字段」</div>';
+    return;
+  }
+
+  let rows = lastFilteredBases.slice();
+  if (tableSort) {
+    const col = TABLE_COL_MAP[tableSort.key];
+    const dir = tableSort.dir;
+    rows.sort((a, b) => {
+      const va = tableCellValue(a, col), vb = tableCellValue(b, col);
+      if (va.na && vb.na) return 0;
+      if (va.na) return 1;
+      if (vb.na) return -1;
+      const na = parseFloat(va.text), nb = parseFloat(vb.text);
+      if (!isNaN(na) && !isNaN(nb)) return (na - nb) * dir;
+      return va.text.localeCompare(vb.text, 'zh') * dir;
+    });
+  }
+
+  let html = '<table class="tv-table"><thead><tr>';
+  for (const c of cols) {
+    const arrow = tableSort && tableSort.key === c.key ? (tableSort.dir === 1 ? ' ▲' : ' ▼') : '';
+    html += `<th onclick="sortTable('${c.key}')" title="点击排序">${esc(c.label)}${c.unit ? '(' + esc(c.unit) + ')' : ''}${arrow}</th>`;
+  }
+  html += '</tr></thead><tbody>';
+
+  if (rows.length === 0) {
+    html += `<tr><td colspan="${cols.length}" style="text-align:center;color:#95a5a6;padding:30px">没有符合筛选条件的基底</td></tr>`;
+  }
+  for (const b of rows) {
+    html += `<tr onclick="openBaseForm('${esc(b.编号)}')" style="cursor:pointer" title="点击编辑基底 ${esc(b.编号)}">`;
+    for (const c of cols) {
+      const cell = tableCellValue(b, c);
+      const cls = c.key === 'meta.编号' ? 'tv-id' : (cell.na ? 'tv-na' : '');
+      html += `<td class="${cls}" title="${esc(cell.na ? '不适用' : cell.text)}">${esc(cell.text)}</td>`;
+    }
+    html += '</tr>';
+  }
+  html += '</tbody></table>';
+  wrap.innerHTML = html;
+  applyFrozenColumns();
+}
+
+// ---------- 冻结列 ----------
+function getFrozenCols() {
+  if (!frozenTableCols) {
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem('tableFrozenCols') || 'null'); } catch (e) {}
+    frozenTableCols = new Set(Array.isArray(saved) ? saved : ['meta.编号']); // 默认冻结编号
+  }
+  return frozenTableCols;
+}
+function saveFrozenCols() {
+  localStorage.setItem('tableFrozenCols', JSON.stringify([...frozenTableCols]));
+}
+function toggleFreezeId(on) {
+  getFrozenCols();
+  if (on) frozenTableCols.add('meta.编号');
+  else frozenTableCols.delete('meta.编号');
+  saveFrozenCols();
+  renderTableView();
+}
+function openFrozenColsSelector() {
+  const cols = getTableVisibleCols();
+  getFrozenCols();
+  document.getElementById('frozenColsBody').innerHTML = cols.map(c => `
+    <label class="tv-col-item" style="display:flex;margin:4px 0">
+      <input type="checkbox" ${frozenTableCols.has(c.key) ? 'checked' : ''}
+        onchange="onFrozenColToggle('${c.key}', this.checked)">
+      ${esc(c.label)}
+    </label>`).join('') || '<div style="color:#95a5a6">当前没有显示的列</div>';
+  document.getElementById('frozenColsModalMask').classList.add('show');
+}
+function onFrozenColToggle(key, checked) {
+  getFrozenCols();
+  if (checked) frozenTableCols.add(key);
+  else frozenTableCols.delete(key);
+  saveFrozenCols();
+  renderTableView();
+}
+function clearFrozenCols() {
+  frozenTableCols = new Set();
+  saveFrozenCols();
+  renderTableView();
+  openFrozenColsSelector();
+}
+
+// 渲染后根据实际列宽计算每列的 left 偏移，应用 sticky 冻结
+function applyFrozenColumns() {
+  getFrozenCols();
+  const cb = document.getElementById('tvFreezeId');
+  if (cb) cb.checked = frozenTableCols.has('meta.编号');
+  const cols = getTableVisibleCols();
+  const table = document.querySelector('#tvTableWrap table');
+  if (!table || !table.tHead) return;
+  const headCells = table.tHead.rows[0].cells;
+  const leftMap = {};
+  let left = 0;
+  for (let i = 0; i < cols.length && i < headCells.length; i++) {
+    if (frozenTableCols.has(cols[i].key)) {
+      leftMap[i] = left;
+      left += headCells[i].offsetWidth;
+    }
+  }
+  const idxs = Object.keys(leftMap).map(Number);
+  const lastFrozen = idxs.length ? Math.max(...idxs) : -1;
+  for (const row of table.rows) {
+    for (const i of idxs) {
+      const cell = row.cells[i];
+      if (!cell) continue;
+      cell.classList.add('tv-frozen');
+      cell.style.left = leftMap[i] + 'px';
+      if (i === lastFrozen) cell.classList.add('tv-last-frozen');
+    }
+  }
+}
+
+// ---------- 字段选择 ----------
+function openColumnSelector() {
+  getTableVisibleCols();
+  const body = document.getElementById('columnSelectorBody');
+  body.innerHTML = TABLE_COL_GROUPS.map(g => `
+    <div class="tv-col-group">
+      <h4>${esc(g.group)}</h4>
+      ${g.cols.map(c => `
+        <label class="tv-col-item">
+          <input type="checkbox" data-colkey="${c.key}" ${tableVisibleCols.has(c.key) ? 'checked' : ''}
+            onchange="onTableColToggle('${c.key}', this.checked)">
+          ${esc(c.label)}
+        </label>`).join('')}
+    </div>`).join('');
+  document.getElementById('columnSelectorModalMask').classList.add('show');
+}
+function closeColumnSelector() {
+  document.getElementById('columnSelectorModalMask').classList.remove('show');
+}
+function onTableColToggle(key, checked) {
+  if (checked) tableVisibleCols.add(key);
+  else tableVisibleCols.delete(key);
+  saveTableVisibleCols();
+  renderTableView();
+}
+function setAllTableCols(all) {
+  tableVisibleCols = all ? new Set(TABLE_ALL_COLS.map(c => c.key)) : new Set();
+  saveTableVisibleCols();
+  openColumnSelector();
+  renderTableView();
+}
+function resetTableColsDefault() {
+  tableVisibleCols = new Set(TABLE_ALL_COLS.map(c => c.key));
+  saveTableVisibleCols();
+  openColumnSelector();
+  renderTableView();
+}
+
+// ---------- 字段模板 ----------
+function genTablePreview(cols) {
+  const W = 480, H = 150;
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+  const n = Math.max(1, Math.min(cols.length, 8));
+  const cw = W / n;
+  for (let i = 0; i < n && i < cols.length; i++) {
+    ctx.fillStyle = '#eaf2fb'; ctx.fillRect(i * cw + 1, 1, cw - 2, 28);
+    ctx.strokeStyle = '#c9d6e3'; ctx.strokeRect(i * cw + 1, 1, cw - 2, 28);
+    ctx.fillStyle = '#2c3e50'; ctx.font = '11px sans-serif';
+    ctx.save();
+    ctx.beginPath(); ctx.rect(i * cw + 3, 3, cw - 6, 24); ctx.clip();
+    ctx.fillText(cols[i].label, i * cw + 5, 20);
+    ctx.restore();
+    for (let r = 0; r < 3; r++) {
+      ctx.strokeStyle = '#e5ebf1'; ctx.strokeRect(i * cw + 1, 30 + r * 30, cw - 2, 28);
+      ctx.fillStyle = '#c3cfd9'; ctx.fillRect(i * cw + 6, 41 + r * 30, cw * 0.55, 6);
+    }
+  }
+  ctx.fillStyle = '#7f8c8d'; ctx.font = '11px sans-serif';
+  ctx.fillText(`共 ${cols.length} 列`, 8, H - 8);
+  return canvas.toDataURL('image/png');
+}
+
+function openSaveTableTemplate() {
+  const cols = getTableVisibleCols();
+  if (cols.length === 0) { alert('当前没有显示任何字段，无法保存模板'); return; }
+  document.getElementById('tableTplName').value = '';
+  document.getElementById('tableTplPreview').src = genTablePreview(cols);
+  document.getElementById('tableTplSaveInfo').textContent = `将保存当前显示的 ${cols.length} 个字段（同名模板会被覆盖）`;
+  document.getElementById('saveTableTplModalMask').classList.add('show');
+}
+
+async function confirmSaveTableTemplate() {
+  const name = document.getElementById('tableTplName').value.trim();
+  if (!name) { alert('请输入模板名称'); return; }
+  if (allTableTemplates.some(t => t.name === name)) {
+    if (!confirm(`已存在同名模板「${name}」，确定覆盖吗？`)) return;
+  }
+  const cols = getTableVisibleCols();
+  const res = await fetch('/api/table-templates', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name,
+      columns: cols.map(c => c.key),
+      preview: genTablePreview(cols),
+    }),
+  });
+  if (!res.ok) { alert('保存失败'); return; }
+  const data = await res.json();
+  allTableTemplates = data.templates || [];
+  document.getElementById('saveTableTplModalMask').classList.remove('show');
+  renderTableTemplateSelect();
+  alert(`模板「${name}」已保存`);
+}
+
+function applyTableTemplate(name) {
+  if (!name) return;
+  const tpl = allTableTemplates.find(t => t.name === name);
+  if (!tpl) return;
+  tableVisibleCols = new Set((tpl.columns || []).filter(k => TABLE_COL_MAP[k]));
+  saveTableVisibleCols();
+  if (viewMode !== 'table') toggleViewMode();
+  else renderTableView();
+  const sel = document.getElementById('tvQuickTpl');
+  if (sel) sel.value = name;
+}
+
+async function deleteTableTemplate(name) {
+  if (!confirm(`确定删除字段模板「${name}」吗？`)) return;
+  await fetch('/api/table-templates/' + encodeURIComponent(name), { method: 'DELETE' });
+  allTableTemplates = allTableTemplates.filter(t => t.name !== name);
+  renderTableTemplateSelect();
+  openTableTemplateManager();
+}
+
+function renderTableTemplateSelect() {
+  const sel = document.getElementById('tvQuickTpl');
+  if (!sel) return;
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">（不使用模板）</option>' +
+    allTableTemplates.map(t => `<option value="${esc(t.name)}">${esc(t.name)}</option>`).join('');
+  if (allTableTemplates.some(t => t.name === cur)) sel.value = cur;
+}
+
+function openTableTemplateManager() {
+  const body = document.getElementById('tableTplManagerBody');
+  if (allTableTemplates.length === 0) {
+    body.innerHTML = '<div style="color:#95a5a6;padding:20px;text-align:center">还没有字段模板。在表格视图中选好字段后，点击「保存为字段模板」即可创建。</div>';
+  } else {
+    body.innerHTML = '<div class="tv-tpl-grid">' + allTableTemplates.map(t => `
+      <div class="tv-tpl-card">
+        ${t.preview ? `<img src="${t.preview}" alt="预览">` : ''}
+        <div class="tv-tpl-body">
+          <div class="tv-tpl-name">${esc(t.name)}</div>
+          <div class="tv-tpl-meta">${(t.columns || []).length} 个字段${t.created ? ' · ' + esc(t.created.slice(0, 10)) : ''}</div>
+          <div class="tv-tpl-actions">
+            <button class="btn btn-primary btn-sm" onclick="applyTableTemplate('${esc(t.name)}');document.getElementById('tableTplManagerModalMask').classList.remove('show')">应用</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteTableTemplate('${esc(t.name)}')">删除</button>
+          </div>
+        </div>
+      </div>`).join('') + '</div>';
+  }
+  document.getElementById('tableTplManagerModalMask').classList.add('show');
+}
+
+// ============================================================
+// 批量导入 SEM 图片（按文件名自动识别样品编号，同名跳过）
+// ============================================================
+let batchSemPlan = null; // { groups: [{baseId, files:[], skipped:[]}], unmatched: [{name, reason}] }
+
+function openBatchSemImport() {
+  const input = document.getElementById('batchSemInput');
+  input.value = '';
+  input.onchange = () => {
+    const files = Array.from(input.files || []);
+    if (files.length) planBatchSemImport(files);
+  };
+  input.click();
+}
+
+function closeBatchSemImport() {
+  document.getElementById('batchSemModalMask').classList.remove('show');
+  batchSemPlan = null;
+}
+
+function planBatchSemImport(files) {
+  const groupsMap = new Map();
+  const unmatched = [];
+  for (const f of files) {
+    // 文件名前 1~4 位数字为样品编号，数字后以空格或 - 分隔
+    const m = f.name.match(/^(\d{1,4})[\s-]/);
+    if (!m) {
+      unmatched.push({ name: f.name, reason: '文件名格式无法识别' });
+      continue;
+    }
+    const baseId = 'S' + m[1];
+    if (!getBaseById(baseId)) {
+      unmatched.push({ name: f.name, reason: `样品 ${baseId} 不存在` });
+      continue;
+    }
+    if (!groupsMap.has(baseId)) groupsMap.set(baseId, { baseId, files: [], skipped: [] });
+    const g = groupsMap.get(baseId);
+    // 上传后的保存文件名带前缀 SEM_{编号}_，与现有文件比对判断是否重复
+    const finalName = `SEM_${baseId}_${f.name}`;
+    const block = (allScans[baseId] || {}).SEM || {};
+    const existing = new Set();
+    for (const kind of ['image', 'data', 'process', 'others']) {
+      for (const it of (block[kind] || [])) existing.add(it.filename);
+    }
+    if (existing.has(finalName) || g.files.some(x => x.finalName === finalName)) {
+      g.skipped.push(f.name);
+    } else {
+      g.files.push({ file: f, finalName });
+    }
+  }
+  const groups = [...groupsMap.values()].sort((a, b) => a.baseId.localeCompare(b.baseId));
+  batchSemPlan = { groups, unmatched };
+
+  const totalNew = groups.reduce((s, g) => s + g.files.length, 0);
+  const totalSkip = groups.reduce((s, g) => s + g.skipped.length, 0);
+  let html = `<div style="font-size:13px;margin-bottom:8px">共选择 ${files.length} 个文件：
+    <b style="color:#27ae60">${totalNew} 个待导入</b>，
+    <span style="color:#95a5a6">${totalSkip} 个同名跳过</span>，
+    <span style="color:#e67e22">${unmatched.length} 个无法识别</span></div>`;
+  for (const g of groups) {
+    html += `<div style="border:1px solid #eef1f6;border-radius:6px;padding:8px 10px;margin-bottom:6px">
+      <b>${esc(g.baseId)}</b>：待导入 ${g.files.length} 个${g.skipped.length ? `，<span style="color:#95a5a6">跳过 ${g.skipped.length} 个同名文件</span>` : ''}
+      ${g.skipped.length ? `<div style="font-size:11px;color:#b0b8bf;margin-top:2px">跳过：${esc(g.skipped.join('、'))}</div>` : ''}
+    </div>`;
+  }
+  if (unmatched.length) {
+    html += `<div style="border:1px solid #f5e0c3;border-radius:6px;padding:8px 10px;background:#fffaf3">
+      <b style="color:#e67e22">无法识别（不会导入）：</b>
+      <div style="font-size:12px;margin-top:4px">${unmatched.map(u => `${esc(u.name)}（${esc(u.reason)}）`).join('<br>')}</div>
+    </div>`;
+  }
+  document.getElementById('batchSemSummary').innerHTML = html;
+  document.getElementById('batchSemProgress').textContent = '';
+  document.getElementById('batchSemStartBtn').disabled = totalNew === 0;
+  document.getElementById('batchSemStartBtn').textContent = `开始导入（${totalNew} 个文件）`;
+  document.getElementById('batchSemModalMask').classList.add('show');
+}
+
+async function startBatchSemImport() {
+  if (!batchSemPlan) return;
+  const startBtn = document.getElementById('batchSemStartBtn');
+  const cancelBtn = document.getElementById('batchSemCancelBtn');
+  const progress = document.getElementById('batchSemProgress');
+  startBtn.disabled = true;
+  cancelBtn.disabled = true;
+  let doneCount = 0, failCount = 0;
+  try {
+    for (const g of batchSemPlan.groups) {
+      if (g.files.length === 0) continue;
+      progress.textContent = `正在导入 ${g.baseId}（${g.files.length} 个文件）…`;
+      const fd = new FormData();
+      for (const it of g.files) fd.append('files', it.file, it.file.name);
+      fd.append('conflict_action', 'skip'); // 双保险：万一仍有同名冲突，后端直接跳过
+      const res = await fetch(`/api/upload/${encodeURIComponent(g.baseId)}/SEM`, { method: 'POST', body: fd });
+      if (!res.ok) {
+        failCount += g.files.length;
+        progress.textContent = `${g.baseId} 导入失败，继续下一个…`;
+        continue;
+      }
+      const data = await res.json();
+      if (data.scan) allScans[g.baseId] = data.scan;
+      doneCount += (data.saved || []).length;
+      bumpAttachVersion();
+      renderCards();
+    }
+    progress.textContent = `✅ 完成：成功 ${doneCount} 个${failCount ? `，失败 ${failCount} 个` : ''}`;
+    cancelBtn.disabled = false;
+    cancelBtn.textContent = '关闭';
+    batchSemPlan = null;
+  } catch (e) {
+    progress.textContent = '导入出错：' + e;
+    cancelBtn.disabled = false;
+  }
+}
+
+// ============================================================
+// 启动
+// ============================================================
+loadAll();
+</script>
