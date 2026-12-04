@@ -17,6 +17,21 @@
     position: sticky; top: 0; z-index: 100;
   }
   header h1 { margin: 0; font-size: 20px; }
+  .header-actions {
+    display: flex; align-items: center; justify-content: flex-end;
+    flex-wrap: wrap; gap: 8px; margin-left: auto;
+  }
+  .header-actions .btn { padding: 7px 12px; font-size: 13px; white-space: nowrap; }
+  .header-actions .btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .btn-header {
+    background: rgba(255,255,255,.08); color: #fff;
+    border: 1px solid rgba(255,255,255,.38);
+  }
+  .btn-header:hover { background: rgba(255,255,255,.18); opacity: 1; }
+  .btn-light { background: #fff; color: #06162d; border: 1px solid #fff; }
+  .btn-light:hover { background: #e8edf3; opacity: 1; }
+  .btn-tutorial { background: #c9a227; color: #fff; border: 1px solid #c9a227; }
+  .btn-tutorial:hover { background: #ad8b1d; opacity: 1; }
   .btn {
     padding: 8px 16px; border: none; border-radius: 6px;
     cursor: pointer; font-size: 14px; transition: opacity 0.15s;
@@ -227,10 +242,20 @@
   .empty-state .big { font-size: 48px; margin-bottom: 12px; }
   .template-item {
     padding: 10px 14px; border: 1px solid #eef1f6; border-radius: 8px;
-    margin-bottom: 10px; display: flex; justify-content: space-between;
-    align-items: center; background: #fafbfc;
+    margin-bottom: 10px; display: flex; align-items: center;
+    background: #fafbfc; border-top: 1px solid #eef1f6; border-bottom: 1px solid #eef1f6;
   }
-  .template-item .name { font-weight: bold; color: #2c3e50; }
+  .template-item .tpl-drag {
+    cursor: grab; color: #b0b8bf; margin-right: 10px; user-select: none;
+    font-size: 15px; flex-shrink: 0;
+  }
+  .template-item.dragging { opacity: .4; }
+  .template-item.dragover-top { border-top: 2px solid #3498db; }
+  .template-item.dragover-bottom { border-bottom: 2px solid #3498db; }
+  .template-item .name { font-weight: bold; color: #2c3e50; white-space: nowrap; }
+  .template-item .tpl-actions {
+    display: flex; gap: 6px; margin-left: auto; flex-shrink: 0; padding-left: 16px;
+  }
 
   .base-checklist {
     max-height: 180px; overflow-y: auto;
@@ -505,6 +530,58 @@
   .tv-table tr:hover td.tv-frozen { background: #f0f7ff; }
   .tv-table th.tv-frozen { position: sticky; z-index: 3; }
   .tv-table .tv-last-frozen { box-shadow: 3px 0 5px rgba(0,0,0,0.10); }
+
+  /* 生长程序序列 */
+  .seq-section { margin-top: 10px; border-top: 1px dashed #dde3ea; padding-top: 8px; }
+  .seq-auto { background:#f7f9fb; border:1px solid #e5ebf1; border-radius:6px;
+    padding:8px 10px; font-family:monospace; font-size:12px; white-space:pre-wrap; }
+  .seq-grid { display:flex; gap:10px; flex-wrap:wrap; }
+  .seq-col { border:1px solid #e0e6ec; border-radius:6px; padding:6px; min-width:118px; background:#fafbfc; }
+  .seq-col-head { font-size:12px; font-weight:bold; color:#2c3e50;
+    display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; }
+  .seq-clear { cursor:pointer; color:#e74c3c; font-weight:normal; font-size:11px; }
+  .seq-clear:hover { text-decoration: underline; }
+  .seq-row { display:flex; gap:4px; margin-bottom:4px; align-items:center; }
+  .seq-row input { width:46px; padding:3px 4px; font-size:12px; }
+  .seq-del { cursor:pointer; color:#c0392b; font-size:12px; line-height:1; }
+  .seq-view { display:flex; gap:10px; flex-wrap:wrap; margin:6px 0; }
+  .seq-view-col { background:#f7f9fb; border:1px solid #e5ebf1; border-radius:6px;
+    padding:4px 8px; font-size:11px; min-width:90px; }
+  .seq-view-head { font-weight:bold; color:#2c3e50; margin-bottom:2px; }
+  .seq-view-row { font-family:monospace; color:#555; white-space:nowrap; }
+
+  /* ---------- 使用教程（沙盒引导层） ---------- */
+  #tutSpotlight {
+    position: fixed; display: none; pointer-events: none; z-index: 9990;
+    border: 2px solid #f39c12; border-radius: 8px;
+    box-shadow: 0 0 0 9999px rgba(0,0,0,.35);
+  }
+  #tutPanel {
+    position: fixed; width: 410px; max-width: 92vw; max-height: 72vh; overflow-y: auto;
+    background: #fff; border-radius: 12px; z-index: 9999; padding: 14px 16px;
+    box-shadow: 0 8px 40px rgba(0,0,0,.4); border-top: 4px solid #f39c12;
+  }
+  #tutPanel .tut-badge {
+    display: inline-block; background: #fef5e7; color: #b9770e; font-size: 11px;
+    border: 1px solid #f0d48a; border-radius: 10px; padding: 1px 8px; margin-bottom: 6px;
+  }
+  #tutPanel h3 { margin: 2px 0 8px; font-size: 16px; color: #2c3e50; }
+  #tutPanel .tut-text { font-size: 13px; color: #34495e; line-height: 1.75; }
+  #tutPanel .tut-text b { color: #2c3e50; }
+  #tutPanel .tut-text code { background: #f4f6f8; border-radius: 3px; padding: 0 4px; font-size: 12px; }
+  #tutPanel .tut-text ul { margin: 4px 0; padding-left: 18px; }
+  #tutPanel .tut-nav { display: flex; gap: 8px; margin-top: 12px; align-items: center; flex-wrap: wrap; }
+  .tut-menu-item {
+    display: flex; gap: 12px; align-items: flex-start; border: 1px solid #eef1f6;
+    border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; background: #fafbfc;
+  }
+  .tut-menu-item .tut-no {
+    flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; background: #3498db;
+    color: #fff; font-weight: bold; display: flex; align-items: center; justify-content: center;
+  }
+  .tut-menu-item h4 { margin: 0 0 4px; font-size: 14px; color: #2c3e50; }
+  .tut-menu-item p { margin: 0; font-size: 12px; color: #7f8c8d; line-height: 1.6; }
+  .tut-menu-item .btn { flex-shrink: 0; margin-left: auto; align-self: center; }
 </style>
 <base target="_blank">
 </head>
@@ -512,14 +589,15 @@
 
 <header>
   <h1>🧪 CVD 实验数据管理系统</h1>
-  <div>
-    <button class="btn btn-ghost" id="viewToggleBtn" onclick="toggleViewMode()">📋 表格视图</button>
-    <button class="btn btn-ghost" onclick="refreshAll()">🔄 刷新</button>
-    <button class="btn btn-ghost" onclick="openTemplateManager()">模板管理</button>
-    <button class="btn btn-ghost" onclick="openGrowthManager()">⚙️ 生长参数管理</button>
-    <button class="btn btn-warn" onclick="openEventsModal()">📝 事件记录</button>
-    <button class="btn btn-primary" onclick="openBatchSemImport()">🖼 批量导入SEM图片</button>
+  <div class="header-actions">
     <button class="btn btn-success" onclick="openBaseForm()">+ 新建基底</button>
+    <button class="btn btn-primary" onclick="openBatchSemImport()">🖼 批量导入SEM图片</button>
+    <button class="btn btn-header" onclick="openTemplateManager()">🗂️ 基底模板管理</button>
+    <button class="btn btn-header" onclick="openGrowthManager()">⚙️ 生长参数管理</button>
+    <button class="btn btn-header" onclick="openEventsModal()">📝 事件记录</button>
+    <button class="btn btn-light" id="viewToggleBtn" onclick="toggleViewMode()">📋 表格视图</button>
+    <button class="btn btn-header" onclick="refreshAll()">🔄 刷新</button>
+    <button class="btn btn-tutorial" onclick="openTutorialMenu()">📖 使用教程</button>
   </div>
 </header>
 
@@ -695,7 +773,7 @@
         <div id="baseChecklist" class="base-checklist"></div>
       </div>
     </div>
-    <div class="section-title">板块三 · 生长程序</div>
+    <div class="section-title">板块三 · 生长参数</div>
     <div id="section3Container"></div>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeGrowthForm()">取消</button>
@@ -722,11 +800,12 @@
   </div>
 </div>
 
-<!-- 模板管理模态框 -->
+<!-- 基底模板管理模态框 -->
 <div class="modal-mask" id="templateModalMask">
-  <div class="modal">
-    <h2>模板管理</h2>
-    <div id="templateList"></div>
+  <div class="modal" style="width:auto;min-width:640px;max-width:95vw">
+    <h2>基底模板管理</h2>
+    <p style="font-size:12px;color:#7f8c8d;margin-top:0">💡 按住左侧 ⠿ 图标上下拖动即可调整排序；新建基底时「从模板填充」下拉列表与这里的顺序保持一致。</p>
+    <div id="templateList" style="overflow-x:auto"></div>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeTemplateManager()">关闭</button>
     </div>
@@ -1134,6 +1213,22 @@
   </div>
 </div>
 
+<!-- 使用教程：菜单弹窗 -->
+<div class="modal-mask" id="tutorialMenuMask">
+  <div class="modal modal-lg">
+    <h2>📖 使用教程</h2>
+    <div style="background:#fff8e6;border:1px solid #f0d48a;border-radius:8px;padding:10px 14px;font-size:13px;color:#8a6d1a;margin-bottom:12px">
+      ⚠️ <b>教程在独立的演示环境中进行</b>：教程里填写、上传、修改的所有内容都是临时示例数据，
+      <b>与你的真实数据完全隔离，退出教程后一律不保存</b>，请放心大胆地尝试各种操作。<br>
+      每段教程都可以随时退出；涉及填写表单的步骤，你可以自己填写，也可以点引导卡片上的「自动填充示例」。
+    </div>
+    <div id="tutorialMenuList"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="document.getElementById('tutorialMenuMask').classList.remove('show')">关闭</button>
+    </div>
+  </div>
+</div>
+
 <script>
 // ============================================================
 // 字段定义
@@ -1188,10 +1283,10 @@ function getOptionsFor(fieldName, dataObj) {
 }
 
 const SECTION1 = [
-  { name: '基底类型', type: 'select' },
+  { name: '基底类型', type: 'select', required: true },
   { name: '基底品牌', type: 'select' },
-  { name: '批次', type: 'text' },
-  { name: '批号', type: 'text', label: '晶圆号（这一批中您使用的第几片）' },
+  { name: '批次', type: 'text', required: true },
+  { name: '批号', type: 'text', label: '晶圆号' },
   { name: '斜切方向', type: 'select' },
   { name: '斜切角度', type: 'number', unit: '°' },
   { name: '定位边', type: 'select' },
@@ -1205,30 +1300,29 @@ const SECTION2 = [
   { name: '加载前清洗方法', type: 'select', dep: { '处理过程': '加载前退火' } },
   { name: '加载前清洗日期', type: 'date', dep: { '处理过程': '加载前退火' } },
   { name: '加载前退火氛围', type: 'select', dep: { '处理过程': '加载前退火' } },
-  { name: '加载前退火温度', type: 'number', unit: '℃', dep: { '处理过程': '加载前退火' } },
-  { name: '加载前退火升温时长', type: 'number', unit: 'h', dep: { '处理过程': '加载前退火' } },
-  { name: '加载前退火恒温时长', type: 'number', unit: 'h', dep: { '处理过程': '加载前退火' } },
-  { name: '加载前退火降温时长', type: 'number', unit: 'h', dep: { '处理过程': '加载前退火' } },
+  { name: '加载前退火温度', type: 'number', unit: '℃', dep: { '处理过程': '加载前退火' }, required: true },
+  { name: '加载前退火升温时长', type: 'number', unit: 'h', dep: { '处理过程': '加载前退火' }, required: true },
+  { name: '加载前退火恒温时长', type: 'number', unit: 'h', dep: { '处理过程': '加载前退火' }, required: true },
+  { name: '加载前退火降温时长', type: 'number', unit: 'h', dep: { '处理过程': '加载前退火' }, required: true },
   { name: '加载前退火开始日期', type: 'date', dep: { '处理过程': '加载前退火' } },
   { name: '加载前退火取出日期', type: 'date', dep: { '处理过程': '加载前退火' } },
   { name: '加载前退火其他处理', type: 'select', dep: { '处理过程': '加载前退火' } },
-  { name: '催化剂加载方式', type: 'select' },
-  { name: '催化剂元素', type: 'text' },
-  { name: '剂量', type: 'text', dep: { '催化剂加载方式': '离子注入' } },
-  { name: '能量', type: 'number', unit: 'keV', dep: { '催化剂加载方式': '离子注入' } },
+  { name: '催化剂加载方式', type: 'select', required: true },
+  // 催化剂元素1 的剂量/能量不在此列表，由多元素块统一渲染（renderCatalystExtra）
+  { name: '催化剂元素', type: 'text', label: '催化剂元素1', required: true },
   { name: '注入日期', type: 'date', dep: { '催化剂加载方式': '离子注入' } },
-  { name: '溶液浓度', type: 'number', unit: 'mMol', dep: { '催化剂加载方式': ['旋涂', '滴涂'] } },
-  { name: '滴液体积', type: 'number', unit: 'μL', dep: { '催化剂加载方式': ['旋涂', '滴涂'] } },
-  { name: '旋涂参数', type: 'text', dep: { '催化剂加载方式': '旋涂' } },
+  { name: '溶液浓度', type: 'number', unit: 'mMol', dep: { '催化剂加载方式': ['旋涂', '滴涂'] }, required: true },
+  { name: '滴液体积', type: 'number', unit: 'μL', dep: { '催化剂加载方式': ['旋涂', '滴涂'] }, required: true },
+  { name: '旋涂参数', type: 'text', dep: { '催化剂加载方式': '旋涂' }, required: true },
   { name: '旋涂日期', type: 'date', dep: { '催化剂加载方式': '旋涂' } },
   { name: '滴涂日期', type: 'date', dep: { '催化剂加载方式': '滴涂' } },
   { name: '加载后清洗方法', type: 'select' },
   { name: '加载后清洗日期', type: 'date' },
   { name: '加载后退火氛围', type: 'select' },
-  { name: '加载后退火温度', type: 'number', unit: '℃' },
-  { name: '加载后退火升温时长', type: 'number', unit: 'h' },
-  { name: '加载后退火恒温时长', type: 'number', unit: 'h' },
-  { name: '加载后退火降温时长', type: 'number', unit: 'h' },
+  { name: '加载后退火温度', type: 'number', unit: '℃', required: true },
+  { name: '加载后退火升温时长', type: 'number', unit: 'h', required: true },
+  { name: '加载后退火恒温时长', type: 'number', unit: 'h', required: true },
+  { name: '加载后退火降温时长', type: 'number', unit: 'h', required: true },
   { name: '加载后退火开始日期', type: 'date' },
   { name: '加载后退火取出日期', type: 'date' },
   { name: '加载后退火其他处理', type: 'select' },
@@ -1242,23 +1336,24 @@ const ALL_DEV = SPRAY.concat(HORIZONTAL);
 
 const SECTION3_GROWTH_PARAMS = [
   { name: '操作人', type: 'text' },
-  { name: 'CVD设备', type: 'select' },
+  { name: 'CVD设备', type: 'select', required: true },
   { name: '升温时长', type: 'number', unit: 'min', dep: { 'CVD设备': ALL_DEV } },
+  { name: '升温时氩气流量', type: 'number', unit: 'sccm', dep: { 'CVD设备': ALL_DEV } },
   { name: '稳定时长', type: 'number', unit: 'min', dep: { 'CVD设备': ALL_DEV } },
   { name: '稳定时氩气流量', type: 'number', unit: 'sccm', dep: { 'CVD设备': ALL_DEV } },
-  { name: '上温区/低温区', type: 'number', unit: '℃', dep: { 'CVD设备': SPRAY } },
-  { name: '下温区/高温区', type: 'number', unit: '℃', dep: { 'CVD设备': SPRAY } },
+  { name: '上温区/低温区', type: 'number', unit: '℃', dep: { 'CVD设备': SPRAY }, required: true },
+  { name: '下温区/高温区', type: 'number', unit: '℃', dep: { 'CVD设备': SPRAY }, required: true },
   { name: '压力', type: 'number', unit: 'Pa', dep: { 'CVD设备': SPRAY } },
   { name: '片距', type: 'number', unit: 'mm', dep: { 'CVD设备': SPRAY } },
   { name: '喷淋', type: 'select', dep: { 'CVD设备': SPRAY } },
   { name: '氩气流量', type: 'number', unit: 'sccm', dep: { 'CVD设备': SPRAY } },
-  { name: '温度', type: 'number', unit: '℃', dep: { 'CVD设备': HORIZONTAL } },
-  { name: '预还原时长', type: 'number', unit: 'min', dep: { 'CVD设备': ALL_DEV } },
+  { name: '温度', type: 'number', unit: '℃', dep: { 'CVD设备': HORIZONTAL }, required: true },
+  { name: '预还原时长', type: 'number', unit: 'min', dep: { 'CVD设备': ALL_DEV }, required: true },
   { name: '预还原氩气流量', type: 'number', unit: 'sccm', dep: { 'CVD设备': ALL_DEV } },
-  { name: '预还原氢气流量', type: 'number', unit: 'sccm', dep: { 'CVD设备': ALL_DEV } },
-  { name: '生长时长', type: 'number', unit: 'min', dep: { 'CVD设备': ALL_DEV } },
+  { name: '预还原氢气流量', type: 'number', unit: 'sccm', dep: { 'CVD设备': ALL_DEV }, required: true },
+  { name: '生长时长', type: 'number', unit: 'min', dep: { 'CVD设备': ALL_DEV }, required: true },
   { name: '生长氩气流量', type: 'number', unit: 'sccm', dep: { 'CVD设备': ALL_DEV } },
-  { name: '生长氢气流量', type: 'number', unit: 'sccm', dep: { 'CVD设备': ALL_DEV } },
+  { name: '生长氢气流量', type: 'number', unit: 'sccm', dep: { 'CVD设备': ALL_DEV }, required: true },
   { name: '生长甲烷流量', type: 'number', unit: 'sccm', dep: { 'CVD设备': ALL_DEV } },
   { name: '生长乙烯流量', type: 'number', unit: 'sccm', dep: { 'CVD设备': ALL_DEV } },
   { name: '生长乙醇流量', type: 'number', unit: 'sccm', dep: { 'CVD设备': ALL_DEV } },
@@ -1271,8 +1366,10 @@ const SECTION3_GROWTH_PARAMS = [
 ];
 
 const SECTION3_BASE_EXTRA = [
-  { name: '生长日期', type: 'date', quickBtns: 'date' },
+  { name: '生长日期', type: 'date', quickBtns: 'date', required: true },
   { name: '生长开始具体时间', type: 'time', quickBtns: 'time' },
+  { name: '生长开始时室内温度', type: 'number', unit: '℃', required: true },
+  { name: '生长开始时室内湿度', type: 'number', unit: '%RH', required: true },
   { name: '摆放位置', type: 'select' },
   { name: '生长备注', type: 'textarea' },
 ];
@@ -1298,7 +1395,7 @@ const IMAGE_FIELDS = [
   { name: '密度', type: 'number', unit: '根/μm' },
 ];
 
-const COPY_SKIP_FIELDS = ['生长日期', '生长开始具体时间', '摆放位置', '生长备注'];
+const COPY_SKIP_FIELDS = ['生长日期', '生长开始具体时间', '生长开始时室内温度', '生长开始时室内湿度', '摆放位置', '生长备注'];
 
 const AGG_FIELDS = [
   { name: '覆盖度', unit: '%', aggregate: 'concat' },
@@ -1346,6 +1443,11 @@ let eventUploadFieldKey = null;
 let reassignGrowthId = null;
 let renameOldId = null;
 
+// 生长程序序列
+let seqCustomMode = false;   // 是否自定义（手写）序列
+let seqGrid = null;          // 自定义编辑器数据 {channels:[{name, points:[{t,v}]}]}
+let furnaceSettings = { skip_first: {}, overrides: {} };
+
 // 表格视图状态
 let viewMode = 'cards';            // 'cards' | 'table'
 let lastFilteredBases = [];
@@ -1389,6 +1491,10 @@ function bumpAttachVersion() {
   attachVersion = Date.now();
 }
 function attachUrl(relPath) {
+  // 教程沙盒：示例/上传图片均为内存 Blob 或 dataURL，不请求服务器
+  if (typeof tutorialActive !== 'undefined' && tutorialActive && tutorialBlobUrls[relPath]) {
+    return tutorialBlobUrls[relPath];
+  }
   return `/api/attachment/${relPath}?v=${attachVersion}`;
 }
 function getExt(filename) {
@@ -1492,7 +1598,7 @@ function formatAggValue(fieldName, value) {
 // 加载数据
 // ============================================================
 async function loadAll() {
-  const [basesRes, tplRes, growthsRes, resultsRes, scanRes, annotRes, customRes, eventsRes, tableTplRes] = await Promise.all([
+  const [basesRes, tplRes, growthsRes, resultsRes, scanRes, annotRes, customRes, eventsRes, tableTplRes, furnaceRes] = await Promise.all([
     fetch('/api/bases').then(r => r.json()),
     fetch('/api/templates').then(r => r.json()),
     fetch('/api/growths').then(r => r.json()),
@@ -1502,6 +1608,7 @@ async function loadAll() {
     fetch('/api/custom-options').then(r => r.json()),
     fetch('/api/events').then(r => r.json()),
     fetch('/api/table-templates').then(r => r.json()).catch(() => ({ templates: [] })),
+    fetch('/api/furnace').then(r => r.json()).catch(() => ({ skip_first: {}, overrides: {} })),
   ]);
   allBases = basesRes.bases || [];
   allTemplates = tplRes.templates || [];
@@ -1512,6 +1619,7 @@ async function loadAll() {
   customOptions = customRes || {};
   allEvents = eventsRes.events || [];
   allTableTemplates = (tableTplRes && tableTplRes.templates) || [];
+  furnaceSettings = (furnaceRes && furnaceRes.skip_first !== undefined) ? furnaceRes : { skip_first: {}, overrides: {} };
   initFilterUI();
   renderCards();
   updateTemplateSelect();
@@ -1760,7 +1868,9 @@ function renderCard(b) {
 
   const p2 = [
     ['催化剂加载方式', s2.催化剂加载方式],
-    ['催化剂元素', s2.催化剂元素],
+    ['催化剂元素', s2.催化剂加载方式 === '离子注入'
+      ? catalystElements(s2).map(e => e.el).filter(x => x !== '').join('；')
+      : s2.催化剂元素],
   ].map(([k, v]) => fieldRow(k, v)).join('');
 
   let p3;
@@ -1785,9 +1895,16 @@ function renderCard(b) {
     fields.push(['摆放位置', extra.摆放位置 || '']);
     const combined = fmtDateTime(extra.生长日期, extra.生长开始具体时间);
     fields.push(['生长开始时间', combined]);
+    const furnaceNo = furnaceOrderOf(growth.生长编号, extra.生长日期);
+    fields.push(['本设备当天实际炉序', furnaceNo !== '' ? `第 ${furnaceNo} 炉` : '']);
 
     const fieldsHtml = fields.map(([k, v]) => fieldRow(k, v)).join('');
-    p3 = fieldsHtml + `
+    // 自定义（手写）序列才在卡片展示，排版与填写时类似
+    const seqText = growth.板块三?.生长程序序列 || '';
+    const seqHtml = (growth.板块三?.序列自定义 && seqText)
+      ? `<div style="margin-top:4px;color:#7f8c8d;font-size:11px">生长程序序列（自定义）</div>${renderSeqViewHtml(seqText)}`
+      : '';
+    p3 = fieldsHtml + seqHtml + `
       <button class="btn btn-ghost btn-sm btn-block" onclick="openGrowthForm('${esc(b.编号)}','${esc(growth.生长编号)}')">编辑生长实验</button>`;
   } else {
     p3 = `<div class="empty">尚未进行生长实验</div>
@@ -1818,7 +1935,7 @@ function renderCard(b) {
           ${p2 || '<div class="empty">—</div>'}
         </div>
         <div class="panel">
-          <h4>板块三 · 生长程序</h4>
+          <h4>板块三 · 生长参数</h4>
           ${p3}
         </div>
         <div class="panel">
@@ -2501,8 +2618,92 @@ function renderFields(fields, group, dataObj) {
   for (const f of fields) {
     if (!shouldShow(f, group, dataObj)) continue;
     html += renderOneField(f, group, dataObj);
+    // 离子注入：在「催化剂元素1」后面渲染各元素的剂量/能量及添加按钮
+    if (group === '板块二' && f.name === '催化剂元素' && dataObj?.催化剂加载方式 === '离子注入') {
+      html += renderCatalystExtra(dataObj);
+    }
   }
   return `<div class="form-row" style="flex-direction:column">${html}</div>`;
+}
+
+// ============================================================
+// 多元素催化剂（离子注入）
+// 数据键：元素1 = 催化剂元素/剂量/能量；元素N(N≥2) = 催化剂元素N/元素N剂量/元素N能量
+// ============================================================
+function catalystElements(data) {
+  const els = [{ n: 1, el: data.催化剂元素 || '', dose: data.剂量 || '', energy: data.能量 || '' }];
+  let i = 2;
+  while (data[`催化剂元素${i}`] !== undefined) {
+    els.push({ n: i, el: data[`催化剂元素${i}`] || '', dose: data[`元素${i}剂量`] || '', energy: data[`元素${i}能量`] || '' });
+    i++;
+  }
+  return els;
+}
+
+function renderCatalystExtra(dataObj) {
+  const els = catalystElements(dataObj);
+  const reqStar = ' <span style="color:#e74c3c" title="必填项">*</span>';
+  let html = '';
+  for (const e of els) {
+    if (e.n > 1) {
+      html += `<div class="form-group" style="flex:1 1 100%">
+        <label>催化剂元素${e.n}${reqStar}
+          <span class="seq-clear" style="margin-left:8px" onclick="removeCatalystElement(${e.n})">× 删除该元素</span>
+        </label>
+        <input id="f_板块二_催化剂元素${e.n}" value="${esc(e.el)}"
+          oninput="onFieldChange('板块二','催化剂元素${e.n}',this.value,'text')">
+      </div>`;
+    }
+    html += `<div class="form-group" style="flex:1 1 100%">
+      <label>元素${e.n}剂量${reqStar}</label>
+      <input id="f_板块二_${e.n === 1 ? '剂量' : `元素${e.n}剂量`}" value="${esc(e.dose)}" placeholder="如 1E15 ions/cm²"
+        oninput="onFieldChange('板块二','${e.n === 1 ? '剂量' : `元素${e.n}剂量`}',this.value,'text')">
+    </div>`;
+    html += `<div class="form-group" style="flex:1 1 100%">
+      <label>元素${e.n}能量${reqStar} <span style="color:#95a5a6;font-size:12px">(keV)</span></label>
+      <input id="f_板块二_${e.n === 1 ? '能量' : `元素${e.n}能量`}" type="number" step="any" value="${esc(e.energy)}"
+        oninput="onFieldChange('板块二','${e.n === 1 ? '能量' : `元素${e.n}能量`}',this.value,'text')">
+    </div>`;
+  }
+  html += `<div class="form-group" style="flex:1 1 100%">
+    <button type="button" class="btn btn-ghost btn-sm" onclick="addCatalystElement()">+ 添加元素</button>
+    <div class="hint-text">多元素注入时，依次添加元素2、元素3… 每个元素有独立的剂量和能量；可点「× 删除该元素」移除，序号自动重排</div>
+  </div>`;
+  return html;
+}
+
+function rerenderSection2Form() {
+  if (editingTemplateName) renderEditTemplateForm();
+  else renderBaseForm();
+}
+
+function addCatalystElement() {
+  syncFormToData();
+  const d = currentFormData.板块二;
+  let n = 2;
+  while (d[`催化剂元素${n}`] !== undefined) n++;
+  d[`催化剂元素${n}`] = '';
+  d[`元素${n}剂量`] = '';
+  d[`元素${n}能量`] = '';
+  rerenderSection2Form();
+}
+
+function removeCatalystElement(n) {
+  if (n < 2) return;
+  if (!confirm(`确定删除元素${n}吗？其后的元素序号会自动前移。`)) return;
+  syncFormToData();
+  const d = currentFormData.板块二;
+  const keys = i => [`催化剂元素${i}`, `元素${i}剂量`, `元素${i}能量`];
+  for (const k of keys(n)) delete d[k];
+  let i = n + 1;
+  while (d[`催化剂元素${i}`] !== undefined) {
+    d[`催化剂元素${i - 1}`] = d[`催化剂元素${i}`];
+    d[`元素${i - 1}剂量`] = d[`元素${i}剂量`];
+    d[`元素${i - 1}能量`] = d[`元素${i}能量`];
+    for (const k of keys(i)) delete d[k];
+    i++;
+  }
+  rerenderSection2Form();
 }
 
 function shouldShow(f, group, dataObj) {
@@ -2525,6 +2726,7 @@ function renderOneField(f, group, dataObj) {
   if (f.unit) unitLabel += ` (${f.unit})`;
   if (f.hint) unitLabel += ` (${f.hint})`;
   const unitHtml = unitLabel ? ` <span style="color:#95a5a6;font-size:12px">${esc(unitLabel)}</span>` : '';
+  const reqHtml = f.required ? ' <span style="color:#e74c3c" title="必填项">*</span>' : '';
 
   if (f.type === 'select') {
     const opts = getOptionsFor(f.name, dataObj);
@@ -2539,7 +2741,7 @@ function renderOneField(f, group, dataObj) {
       : '';
     return `
       <div class="form-group" style="flex:1 1 100%">
-        <label>${esc(f.label || f.name)}${unitHtml}</label>
+        <label>${esc(f.label || f.name)}${reqHtml}${unitHtml}</label>
         <select id="${id}" onchange="onFieldChange('${group}','${f.name}',this.value,'select')">
           ${optHtml}
         </select>
@@ -2553,7 +2755,7 @@ function renderOneField(f, group, dataObj) {
   if (f.type === 'textarea') {
     return `
       <div class="form-group" style="flex:1 1 100%">
-        <label>${esc(f.label || f.name)}${unitHtml}</label>
+        <label>${esc(f.label || f.name)}${reqHtml}${unitHtml}</label>
         <textarea id="${id}" oninput="onFieldChange('${group}','${f.name}',this.value,'text')">${esc(curVal)}</textarea>
       </div>`;
   }
@@ -2567,7 +2769,7 @@ function renderOneField(f, group, dataObj) {
       </div>` : '';
     return `
       <div class="form-group" style="flex:1 1 100%">
-        <label>${esc(f.label || f.name)}${unitHtml}</label>
+        <label>${esc(f.label || f.name)}${reqHtml}${unitHtml}</label>
         <input id="${id}" type="date" value="${esc(effectiveVal)}"
           oninput="onFieldChange('${group}','${f.name}',this.value,'text')">
         ${quickHtml}
@@ -2583,7 +2785,7 @@ function renderOneField(f, group, dataObj) {
       </div>` : '';
     return `
       <div class="form-group" style="flex:1 1 100%">
-        <label>${esc(f.label || f.name)}${unitHtml}</label>
+        <label>${esc(f.label || f.name)}${reqHtml}${unitHtml}</label>
         <input id="${id}" type="time" value="${esc(curVal)}"
           oninput="onFieldChange('${group}','${f.name}',this.value,'text')">
         ${quickHtml}
@@ -2594,7 +2796,7 @@ function renderOneField(f, group, dataObj) {
   const step = f.type === 'number' ? 'step="any"' : '';
   return `
     <div class="form-group" style="flex:1 1 100%">
-      <label>${esc(f.label || f.name)}${unitHtml}</label>
+      <label>${esc(f.label || f.name)}${reqHtml}${unitHtml}</label>
       <input id="${id}" type="${inputType}" ${step} value="${esc(curVal)}"
         oninput="onFieldChange('${group}','${f.name}',this.value,'text')">
     </div>`;
@@ -2641,6 +2843,8 @@ function onFieldChange(group, name, val, kind) {
         currentGrowthData.板块三附加['摆放位置'] = '';
       }
       renderGrowthForm();
+    } else if (!seqCustomMode) {
+      renderSeqAuto(); // 参数变化时序列实时重算
     }
   }
 }
@@ -2689,7 +2893,21 @@ function renderGrowthForm() {
     'CVD设备': currentGrowthData.板块三['CVD设备'],
   });
   const html2 = renderFields(SECTION3_BASE_EXTRA, '板块三附加', extraDataForRender);
-  document.getElementById('section3Container').innerHTML = html1 + html2;
+  const seqHtml = `
+    <div class="seq-section">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+        <label style="font-size:13px;color:#2c3e50;display:flex;align-items:center;gap:4px;cursor:pointer">
+          <input type="checkbox" id="seqCustomChk" onchange="toggleSeqCustom(this.checked)">
+          自定义序列（复杂程序手写）
+        </label>
+        <button type="button" class="btn btn-ghost btn-xs" onclick="regenSequence()" title="根据当前参数重新生成序列">🔄 生成序列</button>
+        <span style="font-size:11px;color:#95a5a6">格式：时刻:数值；温度相邻相同为恒温、末点停加热；气体为该时刻至下一时刻的流量</span>
+      </div>
+      <div id="seqAutoPreview"></div>
+      <div id="seqEditor" style="display:none"></div>
+    </div>`;
+  document.getElementById('section3Container').innerHTML = html1 + html2 + renderFurnaceBlock() + seqHtml;
+  renderSeqSection();
 }
 function renderResultForm() {
   document.getElementById('section4Container').innerHTML =
@@ -2716,6 +2934,7 @@ function openBaseForm(baseId = null) {
   }
 
   renderBaseForm();
+  document.querySelector('#baseModalMask .req-warn')?.remove();
   document.getElementById('baseModalMask').classList.add('show');
 }
 function closeBaseForm() {
@@ -2726,6 +2945,7 @@ function closeBaseForm() {
 
 async function saveBase() {
   syncFormToData();
+  showRequiredWarning('baseModalMask', missingRequiredBase()); // 必填只提醒，不拦截
   const 编号 = document.getElementById('f_编号').value.trim();
   const payload = {
     编号,
@@ -2777,6 +2997,17 @@ function syncFormToData() {
   };
   syncGroup(SECTION1, '板块一', currentFormData.板块一);
   syncGroup(SECTION2, '板块二', currentFormData.板块二);
+
+  // 催化剂多元素（剂量/能量不在 SECTION2 固定字段中，单独同步）
+  if (currentFormData.板块二?.催化剂加载方式 === '离子注入') {
+    for (const e of catalystElements(currentFormData.板块二)) {
+      const keys = e.n === 1 ? ['剂量', '能量'] : [`催化剂元素${e.n}`, `元素${e.n}剂量`, `元素${e.n}能量`];
+      for (const k of keys) {
+        const el = document.getElementById(`f_板块二_${k}`);
+        if (el) currentFormData.板块二[k] = el.value;
+      }
+    }
+  }
   
   // 保存时记录模板分组
   const tplSelect = document.getElementById('f_模板');
@@ -2821,7 +3052,15 @@ function openGrowthForm(fromBaseId = null, growthId = null) {
 
   renderBaseChecklist(growthId);
   updateGrowthCopySelect();
+  // 生长日期为空时预填今天（与表单显示一致，避免必填提醒误报）
+  if (!currentGrowthData.板块三附加.生长日期) {
+    currentGrowthData.板块三附加.生长日期 = todayStr();
+  }
+  // 序列模式初始化：自定义标记与编辑器数据
+  seqCustomMode = !!currentGrowthData.板块三['序列自定义'];
+  seqGrid = null;
   renderGrowthForm();
+  document.querySelector('#growthModalMask .req-warn')?.remove();
   document.getElementById('growthModalMask').classList.add('show');
 }
 
@@ -2864,10 +3103,22 @@ function closeGrowthForm() {
   editingGrowthId = null;
   editingGrowthFromBaseId = null;
   currentGrowthData = { 参与基底编号: [], 板块三: {}, 板块三附加: {} };
+  seqCustomMode = false;
+  seqGrid = null;
 }
 
 async function saveGrowth() {
   syncGrowthFormToData();
+  showRequiredWarning('growthModalMask', missingRequiredGrowth()); // 必填只提醒，不拦截
+  // 序列：自定义用编辑器内容，非自定义按参数生成
+  if (seqCustomMode && seqGrid) {
+    currentGrowthData.板块三['序列自定义'] = true;
+    currentGrowthData.板块三['生长程序序列'] = serializeSeqGrid();
+  } else {
+    delete currentGrowthData.板块三['序列自定义'];
+    currentGrowthData.板块三['生长程序序列'] =
+      serializeSeqChannels(genSequenceChannels(currentGrowthData.板块三));
+  }
   if (currentGrowthData.参与基底编号.length === 0) {
     alert('请至少选择一个参与基底');
     return;
@@ -3001,7 +3252,7 @@ function renderGrowthManager() {
         <div class="bases-list">${chips || '<span style="color:#bdc3c7;font-size:12px">（暂无关联基底）</span>'}</div>
         <div class="actions">
           <button class="btn btn-primary btn-sm" onclick="openReassignModal('${esc(g.生长编号)}')">改绑基底</button>
-          <button class="btn btn-warn btn-sm" onclick="openRenameModal('${esc(g.生长编号)}')">改名</button>
+          <button class="btn btn-warn btn-sm" onclick="openRenameModal('${esc(g.生长编号)}')">重命名</button>
           <button class="btn btn-ghost btn-sm" title="编辑日志" onclick="openHistory('growth','${esc(g.生长编号)}')">📜</button>
           <button class="btn btn-danger btn-sm" onclick="deleteGrowthFromManager('${esc(g.生长编号)}')">删除此生长参数</button>
         </div>
@@ -3269,19 +3520,68 @@ function openTemplateManager() {
   if (allTemplates.length === 0) {
     list.innerHTML = '<div style="padding:20px;color:#95a5a6;text-align:center">暂无模板</div>';
   } else {
-    list.innerHTML = allTemplates.map((t, i) => `
-      <div class="template-item">
+    list.innerHTML = allTemplates.map((t) => `
+      <div class="template-item" draggable="true" data-name="${esc(t.名称)}"
+        ondragstart="tplDragStart(event,this)" ondragend="tplDragEnd(this)"
+        ondragover="tplDragOver(event,this)" ondrop="tplDrop(event,this)">
+        <span class="tpl-drag" title="按住拖动调整顺序">⠿</span>
         <span class="name">${esc(t.名称)}</span>
-        <button class="btn btn-ghost btn-sm" title="上移" ${i === 0 ? 'disabled' : ''} onclick="moveTemplate('${esc(t.名称)}',-1)">↑</button>
-        <button class="btn btn-ghost btn-sm" title="下移" ${i === allTemplates.length - 1 ? 'disabled' : ''} onclick="moveTemplate('${esc(t.名称)}',1)">↓</button>
-        <button class="btn btn-primary btn-sm" onclick="openEditTemplate('${esc(t.名称)}')">编辑内容</button>
-        <button class="btn btn-ghost btn-sm" onclick="renameTemplate('${esc(t.名称)}')">改名</button>
-        <button class="btn btn-ghost btn-sm" title="编辑日志" onclick="openHistory('template','${esc(t.名称)}')">📜</button>
-        <button class="btn btn-danger btn-sm" onclick="deleteTemplate('${esc(t.名称)}')">删除</button>
+        <span class="tpl-actions">
+          <button class="btn btn-primary btn-sm" onclick="openEditTemplate('${esc(t.名称)}')">编辑内容</button>
+          <button class="btn btn-ghost btn-sm" onclick="renameTemplate('${esc(t.名称)}')">重命名</button>
+          <button class="btn btn-ghost btn-sm" title="编辑日志" onclick="openHistory('template','${esc(t.名称)}')">📜</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteTemplate('${esc(t.名称)}')">删除</button>
+        </span>
       </div>
     `).join('');
   }
   document.getElementById('templateModalMask').classList.add('show');
+}
+
+// ---------- 模板拖拽排序 ----------
+let dragTplName = null;
+function tplDragStart(e, el) {
+  dragTplName = el.dataset.name;
+  el.classList.add('dragging');
+  e.dataTransfer.effectAllowed = 'move';
+  try { e.dataTransfer.setData('text/plain', dragTplName); } catch (err) {}
+}
+function tplDragEnd(el) {
+  el.classList.remove('dragging');
+  dragTplName = null;
+  clearTplDragOver();
+}
+function clearTplDragOver() {
+  document.querySelectorAll('.template-item.dragover-top,.template-item.dragover-bottom')
+    .forEach(x => x.classList.remove('dragover-top', 'dragover-bottom'));
+}
+function tplDragOver(e, el) {
+  e.preventDefault(); // 必须阻止默认行为才允许放置
+  const r = el.getBoundingClientRect();
+  const before = e.clientY < r.top + r.height / 2;
+  clearTplDragOver();
+  el.classList.add(before ? 'dragover-top' : 'dragover-bottom');
+}
+async function tplDrop(e, el) {
+  e.preventDefault();
+  const r = el.getBoundingClientRect();
+  const before = e.clientY < r.top + r.height / 2;
+  clearTplDragOver();
+  if (!dragTplName || dragTplName === el.dataset.name) return;
+  const from = allTemplates.findIndex(t => t.名称 === dragTplName);
+  if (from < 0) return;
+  const [moved] = allTemplates.splice(from, 1);
+  let to = allTemplates.findIndex(t => t.名称 === el.dataset.name);
+  if (to < 0) return;
+  allTemplates.splice(before ? to : to + 1, 0, moved);
+  // 保存新顺序；下拉列表按 allTemplates 顺序生成，天然同步
+  await fetch('/api/templates/reorder', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ order: allTemplates.map(t => t.名称) }),
+  });
+  updateTemplateSelect();
+  openTemplateManager();
 }
 function closeTemplateManager() {
   document.getElementById('templateModalMask').classList.remove('show');
@@ -3295,22 +3595,7 @@ async function deleteTemplate(name) {
   openTemplateManager();
 }
 
-// 模板上移/下移（只改顺序，不动内容）
-async function moveTemplate(name, dir) {
-  const i = allTemplates.findIndex(t => t.名称 === name);
-  const j = i + dir;
-  if (i < 0 || j < 0 || j >= allTemplates.length) return;
-  const tmp = allTemplates[i];
-  allTemplates[i] = allTemplates[j];
-  allTemplates[j] = tmp;
-  await fetch('/api/templates/reorder', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ order: allTemplates.map(t => t.名称) }),
-  });
-  updateTemplateSelect();
-  openTemplateManager();
-}
+// 模板排序已改为拖拽方式（见 openTemplateManager / tplDrop）
 
 // ============================================================
 // 编辑日志查看
@@ -3957,15 +4242,32 @@ const TABLE_COL_GROUPS = [
     { key: 'meta.AFM图片数', label: 'AFM图片数' },
   ]},
   { group: '板块一 · 基底信息', cols: SECTION1.map(f => ({ key: 's1.' + f.name, label: f.label || f.name, unit: f.unit })) },
-  { group: '板块二 · 基底处理', cols: SECTION2.map(f => ({ key: 's2.' + f.name, label: f.name, unit: f.unit, dep: f.dep })) },
-  { group: '板块三 · 生长程序', cols: SECTION3_GROWTH_PARAMS.map(f => ({ key: 's3.' + f.name, label: f.name, unit: f.unit, dep: f.dep })) },
-  { group: '板块三 · 基底附加', cols: SECTION3_BASE_EXTRA.map(f => ({ key: 's3e.' + f.name, label: f.name })) },
+  { group: '板块二 · 基底处理', cols: SECTION2.map(f => ({ key: 's2.' + f.name, label: f.name, unit: f.unit, dep: f.dep }))
+    .concat([
+      { key: 's2.剂量', label: '剂量', dep: { '催化剂加载方式': '离子注入' } },
+      { key: 's2.能量', label: '能量', unit: 'keV', dep: { '催化剂加载方式': '离子注入' } },
+    ]) },
+  { group: '板块三 · 生长参数', cols: SECTION3_GROWTH_PARAMS.map(f => ({ key: 's3.' + f.name, label: f.name, unit: f.unit, dep: f.dep }))
+    .concat([{ key: 's3.生长程序序列', label: '生长程序序列' }]) },
+  { group: '板块三 · 基底附加', cols: SECTION3_BASE_EXTRA.map(f => ({ key: 's3e.' + f.name, label: f.name }))
+    .concat([{ key: 's3e.本设备当天实际炉序', label: '本设备当天实际炉序' }]) },
   { group: '板块四 · 生长结果', cols: SECTION4.map(f => ({ key: 's4.' + f.name, label: f.name, unit: f.unit })) },
   { group: '图片标注聚合', cols: AGG_FIELDS.map(f => ({ key: 'agg.' + f.name, label: f.name + '（从图片）' })) },
 ];
 const TABLE_ALL_COLS = TABLE_COL_GROUPS.flatMap(g => g.cols);
 const TABLE_COL_MAP = {};
 for (const c of TABLE_ALL_COLS) TABLE_COL_MAP[c.key] = c;
+
+// 系统预设字段模板：覆盖固定必填、条件必填、离子注入剂量/能量及生长碳源。
+const REQUIRED_TABLE_TEMPLATE_NAME = '必填项（系统预设）';
+const REQUIRED_TABLE_COL_KEYS = new Set([
+  ...SECTION1.filter(f => f.required).map(f => 's1.' + f.name),
+  ...SECTION2.filter(f => f.required).map(f => 's2.' + f.name),
+  's2.剂量', 's2.能量',
+  ...SECTION3_GROWTH_PARAMS.filter(f => f.required).map(f => 's3.' + f.name),
+  's3.生长乙醇流量', 's3.生长甲烷流量', 's3.生长乙烯流量',
+  ...SECTION3_BASE_EXTRA.filter(f => f.required).map(f => 's3e.' + f.name),
+]);
 
 function getTableVisibleCols() {
   if (!tableVisibleCols) {
@@ -4018,13 +4320,36 @@ function tableCellValue(b, col) {
   } else if (ns === 's2') {
     const data = b.板块二 || {};
     if (!tvDepSatisfied(col.dep, data)) return { text: '—', na: true };
-    v = data[field];
+    // 多元素催化剂：元素/剂量/能量三列聚合显示全部元素（「；」分隔）
+    if ((field === '催化剂元素' || field === '剂量' || field === '能量') && data.催化剂加载方式 === '离子注入') {
+      const els = catalystElements(data);
+      if (field === '催化剂元素') v = els.map(e => e.el).filter(x => x !== '').join('；');
+      else if (field === '剂量') v = els.map(e => e.dose).filter(x => x !== '').join('；');
+      else v = els.map(e => e.energy).filter(x => x !== '').join('；');
+    } else {
+      v = data[field];
+    }
   } else if (ns === 's3') {
     if (!growth) return { text: '—', na: true };
     const data = growth.板块三 || {};
+    // 序列列：存了用存的；旧数据没有则现场生成（等效于手动生成按钮的效果）
+    if (field === '生长程序序列') {
+      if (!tvDepSatisfied(col.dep, data)) return { text: '—', na: true };
+      let seq = data['生长程序序列'] || '';
+      if (!seq) {
+        try { seq = serializeSeqChannels(genSequenceChannels(data)); } catch (e) { seq = ''; }
+      }
+      return { text: seq ? seq.replace(/\n/g, ' ｜ ') : '', na: false };
+    }
     if (!tvDepSatisfied(col.dep, data)) return { text: '—', na: true };
     v = data[field];
   } else if (ns === 's3e') {
+    // 炉序列：按设备+日期现场计算（同生长=同一炉）
+    if (field === '本设备当天实际炉序') {
+      if (!growth) return { text: '—', na: true };
+      const no = furnaceOrderOf(growth.生长编号, (b.板块三附加 || {}).生长日期);
+      return { text: no !== '' ? `第 ${no} 炉` : '', na: false };
+    }
     v = (b.板块三附加 || {})[field];
   } else if (ns === 's4') {
     v = ((result || {}).板块四 || {})[field];
@@ -4263,6 +4588,7 @@ function openSaveTableTemplate() {
 async function confirmSaveTableTemplate() {
   const name = document.getElementById('tableTplName').value.trim();
   if (!name) { alert('请输入模板名称'); return; }
+  if (name === REQUIRED_TABLE_TEMPLATE_NAME) { alert('该名称为系统预设模板，请使用其他名称'); return; }
   if (allTableTemplates.some(t => t.name === name)) {
     if (!confirm(`已存在同名模板「${name}」，确定覆盖吗？`)) return;
   }
@@ -4284,9 +4610,21 @@ async function confirmSaveTableTemplate() {
   alert(`模板「${name}」已保存`);
 }
 
+function getRequiredTableTemplate() {
+  const cols = TABLE_ALL_COLS.filter(c => REQUIRED_TABLE_COL_KEYS.has(c.key));
+  return {
+    name: REQUIRED_TABLE_TEMPLATE_NAME,
+    columns: cols.map(c => c.key),
+    preview: genTablePreview(cols),
+    builtIn: true,
+  };
+}
+
 function applyTableTemplate(name) {
   if (!name) return;
-  const tpl = allTableTemplates.find(t => t.name === name);
+  const tpl = name === REQUIRED_TABLE_TEMPLATE_NAME
+    ? getRequiredTableTemplate()
+    : allTableTemplates.find(t => t.name === name);
   if (!tpl) return;
   tableVisibleCols = new Set((tpl.columns || []).filter(k => TABLE_COL_MAP[k]));
   saveTableVisibleCols();
@@ -4309,28 +4647,38 @@ function renderTableTemplateSelect() {
   if (!sel) return;
   const cur = sel.value;
   sel.innerHTML = '<option value="">（不使用模板）</option>' +
+    `<option value="${esc(REQUIRED_TABLE_TEMPLATE_NAME)}">${esc(REQUIRED_TABLE_TEMPLATE_NAME)}</option>` +
     allTableTemplates.map(t => `<option value="${esc(t.name)}">${esc(t.name)}</option>`).join('');
-  if (allTableTemplates.some(t => t.name === cur)) sel.value = cur;
+  if (cur === REQUIRED_TABLE_TEMPLATE_NAME || allTableTemplates.some(t => t.name === cur)) sel.value = cur;
 }
 
 function openTableTemplateManager() {
   const body = document.getElementById('tableTplManagerBody');
-  if (allTableTemplates.length === 0) {
-    body.innerHTML = '<div style="color:#95a5a6;padding:20px;text-align:center">还没有字段模板。在表格视图中选好字段后，点击「保存为字段模板」即可创建。</div>';
-  } else {
-    body.innerHTML = '<div class="tv-tpl-grid">' + allTableTemplates.map(t => `
-      <div class="tv-tpl-card">
-        ${t.preview ? `<img src="${t.preview}" alt="预览">` : ''}
-        <div class="tv-tpl-body">
-          <div class="tv-tpl-name">${esc(t.name)}</div>
-          <div class="tv-tpl-meta">${(t.columns || []).length} 个字段${t.created ? ' · ' + esc(t.created.slice(0, 10)) : ''}</div>
-          <div class="tv-tpl-actions">
-            <button class="btn btn-primary btn-sm" onclick="applyTableTemplate('${esc(t.name)}');document.getElementById('tableTplManagerModalMask').classList.remove('show')">应用</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteTableTemplate('${esc(t.name)}')">删除</button>
-          </div>
+  const builtIn = getRequiredTableTemplate();
+  const builtInCard = `
+    <div class="tv-tpl-card">
+      <img src="${builtIn.preview}" alt="预览">
+      <div class="tv-tpl-body">
+        <div class="tv-tpl-name">${esc(builtIn.name)}</div>
+        <div class="tv-tpl-meta">${builtIn.columns.length} 个字段 · 系统预设，不可删除</div>
+        <div class="tv-tpl-actions">
+          <button class="btn btn-primary btn-sm" onclick="applyTableTemplate('${esc(builtIn.name)}');document.getElementById('tableTplManagerModalMask').classList.remove('show')">应用</button>
         </div>
-      </div>`).join('') + '</div>';
-  }
+      </div>
+    </div>`;
+  const customCards = allTableTemplates.map(t => `
+    <div class="tv-tpl-card">
+      ${t.preview ? `<img src="${t.preview}" alt="预览">` : ''}
+      <div class="tv-tpl-body">
+        <div class="tv-tpl-name">${esc(t.name)}</div>
+        <div class="tv-tpl-meta">${(t.columns || []).length} 个字段${t.created ? ' · ' + esc(t.created.slice(0, 10)) : ''}</div>
+        <div class="tv-tpl-actions">
+          <button class="btn btn-primary btn-sm" onclick="applyTableTemplate('${esc(t.name)}');document.getElementById('tableTplManagerModalMask').classList.remove('show')">应用</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteTableTemplate('${esc(t.name)}')">删除</button>
+        </div>
+      </div>
+    </div>`).join('');
+  body.innerHTML = '<div class="tv-tpl-grid">' + builtInCard + customCards + '</div>';
   document.getElementById('tableTplManagerModalMask').classList.add('show');
 }
 
@@ -4450,7 +4798,1287 @@ async function startBatchSemImport() {
 }
 
 // ============================================================
+// 生长程序序列（时间:数值 格式）
+// 温度：相邻两点不同=匀速升/降温，相同=恒温，末点=停止加热
+// 气体：时刻:流量 = 该时刻至下一时刻之间的流量；空值沿用前一个值
+// ============================================================
+function seqNum(v) {
+  const n = parseFloat(v);
+  return isNaN(n) ? null : n;
+}
+function seqFmt(n) {
+  return Number.isInteger(n) ? String(n) : String(+n.toFixed(2));
+}
+function seqCompress(points) {
+  const out = [];
+  for (const p of points) {
+    if (out.length && out[out.length - 1].v === p.v) continue; // 相邻相同省略
+    out.push(p);
+  }
+  return out;
+}
+// entries: [[时刻, 值|null]]，null 沿用前一个值（首个为 null 视为 0）
+function seqBuildChannel(entries) {
+  let prev = 0;
+  const pts = [];
+  for (const [t, v] of entries) {
+    const val = v == null ? prev : v;
+    pts.push({ t, v: val });
+    prev = val;
+  }
+  return seqCompress(pts);
+}
+function seqAllZero(points) {
+  return points.every(p => p.v === 0);
+}
+
+// 根据板块三参数自动生成序列通道
+function genSequenceChannels(s3) {
+  const t1 = seqNum(s3.升温时长) || 0;
+  const t2 = seqNum(s3.稳定时长) || 0;
+  const t3 = seqNum(s3.预还原时长) || 0;
+  const t4 = seqNum(s3.生长时长) || 0;
+  const T1 = t1, T2 = t1 + t2, T3 = T2 + t3, T4 = T3 + t4;
+  const chs = [];
+
+  // 温度：初始 25℃ 固定；末点=停加热
+  const isSpray = s3.CVD设备 === '小喷淋炉';
+  const upT = seqNum(s3['上温区/低温区']);
+  const downT = seqNum(s3['下温区/高温区']);
+  const hT = seqNum(s3.温度);
+  if (isSpray) {
+    if (upT != null) chs.push({ name: '上温区', points: seqBuildChannel([[0, 25], [T1, upT], [T4, upT]]) });
+    if (downT != null) chs.push({ name: '下温区', points: seqBuildChannel([[0, 25], [T1, downT], [T4, downT]]) });
+  } else if (hT != null) {
+    chs.push({ name: '温度', points: seqBuildChannel([[0, 25], [T1, hT], [T4, hT]]) });
+  }
+
+  // 氩气：0升温→T1稳定→T2预还原→T3生长→T4冷却（冷却为空则末点为0）
+  const argon = seqBuildChannel([
+    [0, seqNum(s3.升温时氩气流量)],
+    [T1, seqNum(s3.稳定时氩气流量)],
+    [T2, seqNum(s3.预还原氩气流量)],
+    [T3, seqNum(s3.生长氩气流量)],
+    [T4, seqNum(s3.冷却氩气流量) != null ? seqNum(s3.冷却氩气流量) : 0],
+  ]);
+  if (!seqAllZero(argon)) chs.push({ name: '氩气', points: argon });
+
+  // 氢气：0→T2预还原→T3生长→T4冷却（冷却为空则末点为0）
+  const hydro = seqBuildChannel([
+    [0, 0],
+    [T2, seqNum(s3.预还原氢气流量)],
+    [T3, seqNum(s3.生长氢气流量)],
+    [T4, seqNum(s3.冷却氢气流量) != null ? seqNum(s3.冷却氢气流量) : 0],
+  ]);
+  if (!seqAllZero(hydro)) chs.push({ name: '氢气', points: hydro });
+
+  // 碳源：只在生长段通，结束即停（末点0）
+  for (const [name, field] of [['甲烷', '生长甲烷流量'], ['乙烯', '生长乙烯流量'], ['乙醇', '生长乙醇流量']]) {
+    const gv = seqNum(s3[field]);
+    if (gv == null || gv === 0) continue;
+    chs.push({ name, points: seqBuildChannel([[0, 0], [T3, gv], [T4, 0]]) });
+  }
+  return chs;
+}
+
+function serializeSeqChannels(chs) {
+  return chs
+    .filter(c => c.points.length)
+    .map(c => `${c.name}: ${c.points.map(p => `${seqFmt(p.t)}:${seqFmt(p.v)}`).join(', ')}`)
+    .join('\n');
+}
+
+// 解析紧凑文本 → 通道（用于编辑器和卡片展示）
+function parseSequenceText(text) {
+  const chs = [];
+  for (const line of String(text || '').split('\n')) {
+    const m = line.match(/^\s*(.+?)\s*[:：]\s*(.+)$/);
+    if (!m) continue;
+    const name = m[1].trim();
+    const points = [];
+    const re = /(\d+(?:\.\d+)?)\s*[:：]\s*(\d+(?:\.\d+)?)/g;
+    let pm;
+    while ((pm = re.exec(m[2])) !== null) {
+      points.push({ t: parseFloat(pm[1]), v: parseFloat(pm[2]) });
+    }
+    if (points.length) chs.push({ name, points });
+  }
+  return chs;
+}
+
+// ---------- 自定义序列编辑器 ----------
+function seqDefaultChannelNames(s3) {
+  const isSpray = s3.CVD设备 === '小喷淋炉';
+  const tempNames = isSpray ? ['上温区', '下温区'] : ['温度'];
+  return tempNames.concat(['氩气', '氢气', '甲烷', '乙烯', '乙醇']);
+}
+
+// 从文本初始化编辑器；补齐默认通道，每列末尾保证一个空白行
+function initSeqEditorFromText(text) {
+  const parsed = parseSequenceText(text);
+  const chs = parsed.map(c => ({
+    name: c.name,
+    points: c.points.map(p => ({ t: String(p.t), v: String(p.v) })),
+  }));
+  const s3 = currentGrowthData.板块三 || {};
+  for (const n of seqDefaultChannelNames(s3)) {
+    if (!chs.some(c => c.name === n)) chs.push({ name: n, points: [] });
+  }
+  for (const c of chs) {
+    const last = c.points[c.points.length - 1];
+    if (!last || last.t !== '' || last.v !== '') c.points.push({ t: '', v: '' });
+    if (!c.points.length) c.points.push({ t: '', v: '' });
+  }
+  seqGrid = { channels: chs };
+}
+
+function renderSeqEditor() {
+  if (!seqGrid) {
+    const text = currentGrowthData.板块三['生长程序序列']
+      || serializeSeqChannels(genSequenceChannels(currentGrowthData.板块三 || {}));
+    initSeqEditorFromText(text);
+  }
+  document.getElementById('seqAutoPreview').style.display = 'none';
+  document.getElementById('seqEditor').style.display = '';
+  document.getElementById('seqEditor').innerHTML =
+    '<div class="seq-grid">' + seqGrid.channels.map((c, ci) => {
+      const rows = c.points.map((p, ri) => `
+        <div class="seq-row">
+          <input id="seqT_${ci}_${ri}" value="${esc(p.t)}" placeholder="时间"
+            oninput="seqGrid.channels[${ci}].points[${ri}].t=this.value">
+          <input id="seqV_${ci}_${ri}" value="${esc(p.v)}" placeholder="数值"
+            oninput="seqGrid.channels[${ci}].points[${ri}].v=this.value"
+            onkeydown="seqValueKeydown(event,${ci},${ri})">
+          <span class="seq-del" title="删除此行" onclick="seqDeleteRow(${ci},${ri})">×</span>
+        </div>`).join('');
+      return `
+        <div class="seq-col">
+          <div class="seq-col-head">${esc(c.name)}
+            <span class="seq-clear" onclick="seqClearCol(${ci})">清空</span></div>
+          ${rows}
+        </div>`;
+    }).join('') + '</div>';
+}
+
+function seqValueKeydown(e, ci, ri) {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  const pts = seqGrid.channels[ci].points;
+  if (ri === pts.length - 1) pts.push({ t: '', v: '' }); // 末尾自动新建一行
+  renderSeqEditor();
+  const next = document.getElementById(`seqT_${ci}_${ri + 1}`);
+  if (next) next.focus();
+}
+
+function seqDeleteRow(ci, ri) {
+  const pts = seqGrid.channels[ci].points;
+  pts.splice(ri, 1);
+  if (!pts.length) pts.push({ t: '', v: '' });
+  renderSeqEditor();
+}
+
+function seqClearCol(ci) {
+  seqGrid.channels[ci].points = [{ t: '', v: '' }];
+  renderSeqEditor();
+}
+
+// 编辑器数据 → 紧凑文本（保存时调用）
+function serializeSeqGrid() {
+  const chs = seqGrid.channels
+    .map(c => ({
+      name: c.name,
+      points: c.points
+        .filter(p => p.t !== '' && p.v !== '' && !isNaN(parseFloat(p.t)) && !isNaN(parseFloat(p.v)))
+        .map(p => ({ t: parseFloat(p.t), v: parseFloat(p.v) })),
+    }))
+    .filter(c => c.points.length);
+  return serializeSeqChannels(chs);
+}
+
+// 自动生成并显示（非自定义模式）
+function renderSeqAuto() {
+  syncGrowthFormToData();
+  const s3 = currentGrowthData.板块三 || {};
+  const text = serializeSeqChannels(genSequenceChannels(s3));
+  s3['生长程序序列'] = text;
+  document.getElementById('seqEditor').style.display = 'none';
+  const pre = document.getElementById('seqAutoPreview');
+  pre.style.display = '';
+  pre.innerHTML = `<div class="seq-auto">${esc(text) || '（暂无可生成的参数）'}</div>`;
+}
+
+function renderSeqSection() {
+  const chk = document.getElementById('seqCustomChk');
+  if (chk) chk.checked = seqCustomMode;
+  if (seqCustomMode) renderSeqEditor();
+  else renderSeqAuto();
+}
+
+function toggleSeqCustom(on) {
+  seqCustomMode = on;
+  if (on) {
+    seqGrid = null; // 从当前序列（或自动生成）初始化
+    renderSeqEditor();
+  } else {
+    renderSeqAuto();
+  }
+}
+
+// 手动重新生成（旧数据补序列 / 覆盖当前序列）
+function regenSequence() {
+  syncGrowthFormToData();
+  if (seqCustomMode && !confirm('将用参数自动生成的序列覆盖当前手写内容，继续吗？')) return;
+  const text = serializeSeqChannels(genSequenceChannels(currentGrowthData.板块三 || {}));
+  currentGrowthData.板块三['生长程序序列'] = text;
+  if (seqCustomMode) { seqGrid = null; initSeqEditorFromText(text); renderSeqEditor(); }
+  else renderSeqAuto();
+}
+
+// 卡片视图的只读序列展示（与填写排版类似）
+function renderSeqViewHtml(text) {
+  const chs = parseSequenceText(text);
+  if (!chs.length) return '';
+  return '<div class="seq-view">' + chs.map(c => `
+    <div class="seq-view-col">
+      <div class="seq-view-head">${esc(c.name)}</div>
+      ${c.points.map(p => `<div class="seq-view-row">${seqFmt(p.t)} : ${seqFmt(p.v)}</div>`).join('')}
+    </div>`).join('') + '</div>';
+}
+
+// ============================================================
+// 必填项提醒（只提醒，不限制保存）
+// ============================================================
+function collectMissingRequired(fields, data, prefix) {
+  const missing = [];
+  for (const f of fields) {
+    if (!f.required) continue;
+    if (!tvDepSatisfied(f.dep, data)) continue; // 依赖不满足 = 不适用，不要求
+    const v = data[f.name];
+    if (v === undefined || v === null || String(v).trim() === '') {
+      missing.push(prefix + (f.label || f.name));
+    }
+  }
+  return missing;
+}
+
+function missingRequiredBase() {
+  const s1 = currentFormData.板块一 || {};
+  const s2 = currentFormData.板块二 || {};
+  const missing = collectMissingRequired(SECTION1, s1, '板块一·')
+    .concat(collectMissingRequired(SECTION2, s2, '板块二·'));
+  // 离子注入：每个元素的剂量/能量必填
+  if (s2.催化剂加载方式 === '离子注入') {
+    for (const e of catalystElements(s2)) {
+      if (String(e.el || '').trim() === '' && e.n > 1) missing.push(`板块二·催化剂元素${e.n}`);
+      if (String(e.dose || '').trim() === '') missing.push(`板块二·元素${e.n}剂量`);
+      if (String(e.energy || '').trim() === '') missing.push(`板块二·元素${e.n}能量`);
+    }
+  }
+  return missing;
+}
+
+function missingRequiredGrowth() {
+  const s3 = currentGrowthData.板块三 || {};
+  const extra = currentGrowthData.板块三附加 || {};
+  const missing = collectMissingRequired(SECTION3_GROWTH_PARAMS, s3, '板块三·')
+    .concat(collectMissingRequired(SECTION3_BASE_EXTRA, extra, '板块三附加·'));
+  // 至少一种生长碳源（乙醇/甲烷/乙烯）
+  if (s3.CVD设备) {
+    const hasCarbon = ['生长乙醇流量', '生长甲烷流量', '生长乙烯流量']
+      .some(k => s3[k] !== undefined && s3[k] !== null && String(s3[k]).trim() !== '');
+    if (!hasCarbon) missing.push('板块三·生长碳源（乙醇/甲烷/乙烯至少填一种）');
+  }
+  return missing;
+}
+
+// 在模态框顶部显示/清除提醒横幅（不阻塞保存）
+function showRequiredWarning(maskId, missing) {
+  const modal = document.getElementById(maskId)?.querySelector('.modal');
+  if (!modal) return;
+  modal.querySelector('.req-warn')?.remove();
+  if (!missing.length) return;
+  const div = document.createElement('div');
+  div.className = 'req-warn';
+  div.style.cssText = 'background:#fff8e6;border:1px solid #f0d48a;border-radius:6px;padding:8px 12px;margin-bottom:10px;font-size:13px;color:#8a6d1a';
+  div.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+    <div>⚠️ 还有 <b>${missing.length}</b> 个必填项未填写（仅提醒，仍可正常保存）：<br>
+      <span style="font-size:12px">${missing.map(esc).join('；')}</span></div>
+    <span style="cursor:pointer;color:#b09a5a;font-size:16px;line-height:1;flex-shrink:0" title="关闭提醒"
+      onclick="this.closest('.req-warn').remove()">×</span>
+  </div>`;
+  modal.insertBefore(div, modal.children[1] || null);
+}
+
+// ============================================================
+// 炉序计算（同设备同日期按开始时间排序；同生长参数=同一炉）
+// ============================================================
+function getFurnaceList(device, date) {
+  if (!device || !date) return [];
+  const rows = [];
+  for (const g of allGrowths) {
+    if ((g.板块三 || {}).CVD设备 !== device) continue;
+    const bases = (g.参与基底编号 || []).map(getBaseById).filter(Boolean);
+    const withDate = bases.find(b => (b.板块三附加 || {}).生长日期 === date);
+    if (!withDate) continue;
+    rows.push({
+      growthId: g.生长编号,
+      time: (withDate.板块三附加 || {}).生长开始具体时间 || '',
+    });
+  }
+  rows.sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99') || a.growthId.localeCompare(b.growthId));
+  const skip = furnaceSettings.skip_first[`${device}|${date}`] ? 1 : 0;
+  let next = 1 + skip;
+  for (const r of rows) {
+    const ov = furnaceSettings.overrides[r.growthId];
+    if (ov != null) next = ov;       // 手动指定后，后续炉序接着往下编
+    r.order = next;
+    next++;
+  }
+  return rows;
+}
+
+function furnaceOrderOf(growthId, date) {
+  const g = allGrowths.find(x => x.生长编号 === growthId);
+  if (!g) return '';
+  const device = (g.板块三 || {}).CVD设备;
+  const rows = getFurnaceList(device, date);
+  const r = rows.find(x => x.growthId === growthId);
+  return r ? r.order : '';
+}
+
+function renderFurnaceBlock() {
+  const s3 = currentGrowthData.板块三 || {};
+  const extra = currentGrowthData.板块三附加 || {};
+  const device = s3.CVD设备, date = extra.生长日期;
+  if (!device || !date) {
+    return `<div class="form-group" id="furnaceBlock" style="flex:1 1 100%">
+      <label>本设备当天实际炉序</label>
+      <div class="hint-text">填写「CVD设备」和「生长日期」后自动计算</div>
+    </div>`;
+  }
+  const key = `${device}|${date}`;
+  const skip = !!furnaceSettings.skip_first[key];
+  const gid = editingGrowthId;
+  let orderText = '（保存后自动计算）';
+  let ovVal = '';
+  if (gid) {
+    const ov = furnaceSettings.overrides[gid];
+    const order = furnaceOrderOf(gid, date);
+    orderText = order === '' ? '（无法计算）' : `第 ${order} 炉`;
+    ovVal = ov != null ? ov : '';
+  }
+  return `
+    <div class="form-group" id="furnaceBlock" style="flex:1 1 100%">
+      <label>本设备当天实际炉序</label>
+      <div style="font-size:14px;font-weight:bold;color:#2c3e50">${esc(String(orderText))}</div>
+      <label style="font-size:12px;display:flex;align-items:center;gap:4px;margin-top:4px;cursor:pointer">
+        <input type="checkbox" ${skip ? 'checked' : ''}
+          onchange="toggleFurnaceSkip('${esc(device)}','${esc(date)}',this.checked)">
+        本设备当天第一炉空跑程序（勾选后当天炉序从 2 开始）
+      </label>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:4px">
+        <span style="font-size:12px;color:#7f8c8d">手动指定炉序：</span>
+        <input type="number" min="1" style="width:70px;padding:3px 6px;font-size:12px" value="${esc(String(ovVal))}"
+          placeholder="自动"
+          onchange="setFurnaceOverride(this.value)">
+        <span style="font-size:11px;color:#95a5a6">留空=自动；填写后本炉及之后的炉序按此数开始编</span>
+      </div>
+    </div>`;
+}
+
+async function toggleFurnaceSkip(device, date, checked) {
+  syncGrowthFormToData();
+  const res = await fetch('/api/furnace', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ device, date, skip_first: checked }),
+  });
+  if (res.ok) furnaceSettings = await res.json();
+  renderGrowthForm();
+}
+
+async function setFurnaceOverride(val) {
+  if (!editingGrowthId) { alert('请先保存生长实验，再手动调整炉序'); renderGrowthForm(); return; }
+  syncGrowthFormToData();
+  const res = await fetch('/api/furnace/override', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ growth_id: editingGrowthId, order: val === '' ? null : parseInt(val, 10) }),
+  });
+  if (res.ok) furnaceSettings = await res.json();
+  renderGrowthForm();
+}
+
+// ============================================================
+// 使用教程（沙盒模式）
+// 原理：进入教程后，用内存中的演示数据库替换所有 /api/ 请求，
+// 页面上的新建/保存/上传等操作全部只改动这份内存数据；
+// 退出教程时恢复真实 fetch 并重新加载真实数据，教程内容全部丢弃。
+// ============================================================
+let tutorialActive = false;
+let tutorialIdx = 0;
+let tutorialStepIdx = 0;
+let tutorialDb = null;
+let tutorialBlobUrls = {};
+let tutorialRealFetch = null;
+let tutSavedState = null;
+let tutRafId = null;
+
+function tutJson(obj, status = 200) {
+  return new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json' } });
+}
+function tutEmptyScan() {
+  const s = {};
+  for (const t of ['Raman', 'SEM', 'AFM']) s[t] = { data: [], process: [], image: [], others: [] };
+  s.all_images = [];
+  return s;
+}
+function tutNewDb() {
+  return { bases: [], templates: [], growths: [], results: [], scans: {}, annotations: {},
+    customOptions: {}, tableTemplates: [], furnace: { skip_first: {}, overrides: {} }, events: [] };
+}
+
+// 所有 /api/ 请求在教程期间由这里接管，不会到达服务器
+async function tutorialMockFetch(url, opts = {}) {
+  const u = new URL(url, location.origin);
+  const path = u.pathname;
+  const method = (opts.method || 'GET').toUpperCase();
+  const db = tutorialDb;
+  let body = {};
+  if (opts.body && typeof opts.body === 'string') { try { body = JSON.parse(opts.body); } catch (e) {} }
+  try {
+    if (path === '/api/bases' && method === 'GET') return tutJson({ nextId: 1, bases: db.bases });
+    if (path === '/api/bases' && method === 'POST') {
+      let id = (body.编号 || '').trim();
+      if (!id) {
+        let n = db.bases.length + 1;
+        while (db.bases.some(b => b.编号 === 'S' + String(n).padStart(3, '0'))) n++;
+        id = 'S' + String(n).padStart(3, '0');
+      }
+      const duplicate = db.bases.some(b => b.编号 === id);
+      const record = { 编号: id, 板块一: body.板块一 || {}, 板块二: body.板块二 || {}, 基底模板: body.基底模板 || '' };
+      db.bases.push(record);
+      return tutJson({ record, duplicate });
+    }
+    let m = path.match(/^\/api\/bases\/([^/]+)$/);
+    if (m) {
+      const id = decodeURIComponent(m[1]);
+      const i = db.bases.findIndex(b => b.编号 === id);
+      if (method === 'PUT') {
+        if (i < 0) return tutJson({ error: 'not found' }, 404);
+        db.bases[i] = { 编号: body.编号 || id, 板块一: body.板块一 || {}, 板块二: body.板块二 || {}, 基底模板: body.基底模板 || '', 板块三附加: db.bases[i].板块三附加 };
+        return tutJson({ record: db.bases[i], duplicate: false });
+      }
+      if (method === 'DELETE') { if (i >= 0) db.bases.splice(i, 1); return tutJson({ deleted: 1 }); }
+      if (method === 'GET') return i >= 0 ? tutJson(db.bases[i]) : tutJson({ error: 'not found' }, 404);
+    }
+    m = path.match(/^\/api\/bases\/([^/]+)\/extra$/);
+    if (m && method === 'PUT') {
+      const b = db.bases.find(x => x.编号 === decodeURIComponent(m[1]));
+      if (!b) return tutJson({ error: 'not found' }, 404);
+      b.板块三附加 = body.板块三附加 || {};
+      return tutJson(b);
+    }
+    if (path === '/api/templates' && method === 'GET') return tutJson({ templates: db.templates });
+    if (path === '/api/templates' && method === 'POST') {
+      if (!(body.名称 || '').trim()) return tutJson({ error: '模板名称不能为空' }, 400);
+      const record = { 名称: body.名称, 板块一: body.板块一 || {}, 板块二: body.板块二 || {} };
+      db.templates.push(record);
+      return tutJson(record);
+    }
+    if (path === '/api/templates/reorder' && method === 'POST') {
+      const map = {}; db.templates.forEach(t => map[t.名称] = t);
+      db.templates = (body.order || []).map(n => map[n]).filter(Boolean);
+      return tutJson({ ok: true });
+    }
+    m = path.match(/^\/api\/templates\/(.+)$/);
+    if (m) {
+      const name = decodeURIComponent(m[1]);
+      const i = db.templates.findIndex(t => t.名称 === name);
+      if (method === 'PUT') {
+        if (i < 0) return tutJson({ error: 'not found' }, 404);
+        db.templates[i] = { 名称: body.名称 || name, 板块一: body.板块一 || {}, 板块二: body.板块二 || {} };
+        return tutJson(db.templates[i]);
+      }
+      if (method === 'DELETE') { if (i >= 0) db.templates.splice(i, 1); return tutJson({ ok: true }); }
+    }
+    if (path === '/api/growths' && method === 'GET') return tutJson({ nextId: 1, growths: db.growths });
+    if (path === '/api/growths' && method === 'POST') {
+      let n = db.growths.length + 1;
+      while (db.growths.some(g => g.生长编号 === 'G' + String(n).padStart(3, '0'))) n++;
+      const record = { 生长编号: 'G' + String(n).padStart(3, '0'), 参与基底编号: body.参与基底编号 || [], 板块三: body.板块三 || {} };
+      db.growths.push(record);
+      return tutJson(record);
+    }
+    m = path.match(/^\/api\/growths\/([^/]+)$/);
+    if (m) {
+      const id = decodeURIComponent(m[1]);
+      const i = db.growths.findIndex(g => g.生长编号 === id);
+      if (method === 'PUT') {
+        if (i < 0) return tutJson({ error: 'not found' }, 404);
+        db.growths[i].参与基底编号 = body.参与基底编号 || [];
+        db.growths[i].板块三 = body.板块三 || {};
+        return tutJson(db.growths[i]);
+      }
+      if (method === 'DELETE') { if (i >= 0) db.growths.splice(i, 1); return tutJson({ ok: true }); }
+    }
+    if (path === '/api/reassign-growth' && method === 'POST') {
+      const ids = body.base_ids || [];
+      for (const g of db.growths) {
+        if (g.生长编号 === body.growth_id) g.参与基底编号 = ids;
+        else g.参与基底编号 = (g.参与基底编号 || []).filter(x => !ids.includes(x));
+      }
+      return tutJson({ ok: true });
+    }
+    if (path === '/api/rename-growth' && method === 'POST') {
+      const g = db.growths.find(x => x.生长编号 === body.old_id);
+      if (!g) return tutJson({ error: '原生长参数不存在' }, 400);
+      g.生长编号 = body.new_id;
+      return tutJson({ ok: true, new_id: body.new_id });
+    }
+    if (path === '/api/results' && method === 'GET') return tutJson({ results: db.results });
+    m = path.match(/^\/api\/results\/([^/]+)$/);
+    if (m && (method === 'POST' || method === 'PUT')) {
+      const id = decodeURIComponent(m[1]);
+      let r = db.results.find(x => x.基底编号 === id);
+      if (!r) { r = { 基底编号: id, 板块四: {} }; db.results.push(r); }
+      r.板块四 = body.板块四 || {};
+      return tutJson(r);
+    }
+    if (path === '/api/image-annotations' && method === 'GET') return tutJson({ annotations: db.annotations });
+    if (path === '/api/image-annotations' && method === 'POST') {
+      if (body.rel_path) db.annotations[body.rel_path] = body.data || {};
+      return tutJson({ ok: true });
+    }
+    if (path === '/api/custom-options' && method === 'GET') return tutJson(db.customOptions);
+    if (path === '/api/custom-options' && method === 'POST') {
+      const arr = db.customOptions[body.field] || (db.customOptions[body.field] = []);
+      if (!arr.includes(body.option)) arr.push(body.option);
+      return tutJson(db.customOptions);
+    }
+    if (path === '/api/events' && method === 'GET') {
+      return tutJson({ nextId: db.events.length + 1, events: db.events });
+    }
+    if (path === '/api/events' && method === 'POST') {
+      let n = db.events.length + 1;
+      while (db.events.some(e => e.事件编号 === 'E' + String(n).padStart(3, '0'))) n++;
+      const record = { ...body, 事件编号: 'E' + String(n).padStart(3, '0') };
+      delete record._temp_folder;
+      db.events.push(record);
+      return tutJson(record);
+    }
+    m = path.match(/^\/api\/events\/([^/]+)$/);
+    if (m) {
+      const id = decodeURIComponent(m[1]);
+      const i = db.events.findIndex(e => e.事件编号 === id);
+      if (method === 'PUT') {
+        if (i < 0) return tutJson({ error: 'not found' }, 404);
+        db.events[i] = { ...body, 事件编号: id };
+        return tutJson(db.events[i]);
+      }
+      if (method === 'DELETE') {
+        if (i >= 0) db.events.splice(i, 1);
+        return tutJson({ ok: true });
+      }
+    }
+    if (path === '/api/scan-all' && method === 'GET') return tutJson(db.scans);
+    m = path.match(/^\/api\/scan\/([^/]+)$/);
+    if (m && method === 'GET') return tutJson(db.scans[decodeURIComponent(m[1])] || tutEmptyScan());
+    m = path.match(/^\/api\/upload\/([^/]+)\/([^/]+)$/);
+    if (m && method === 'POST') return tutUpload(decodeURIComponent(m[1]), decodeURIComponent(m[2]), opts.body);
+    if (path === '/api/table-templates' && method === 'GET') return tutJson({ templates: db.tableTemplates });
+    if (path === '/api/table-templates' && method === 'POST') {
+      const rec = { name: body.name, columns: body.columns || [], preview: body.preview || '', created: '' };
+      const i = db.tableTemplates.findIndex(t => t.name === rec.name);
+      if (i >= 0) db.tableTemplates[i] = rec; else db.tableTemplates.push(rec);
+      return tutJson({ ok: true, templates: db.tableTemplates });
+    }
+    m = path.match(/^\/api\/table-templates\/(.+)$/);
+    if (m && method === 'DELETE') {
+      db.tableTemplates = db.tableTemplates.filter(t => t.name !== decodeURIComponent(m[1]));
+      return tutJson({ ok: true });
+    }
+    if (path === '/api/furnace' && method === 'GET') return tutJson(db.furnace);
+    if (path === '/api/furnace' && method === 'POST') {
+      db.furnace.skip_first[`${body.device}|${body.date}`] = !!body.skip_first;
+      return tutJson(db.furnace);
+    }
+    if (path === '/api/furnace/override' && method === 'POST') {
+      if (body.order == null) delete db.furnace.overrides[body.growth_id];
+      else db.furnace.overrides[body.growth_id] = body.order;
+      return tutJson(db.furnace);
+    }
+    if (path.startsWith('/api/history/')) return tutJson({ history: [] });
+    if (path === '/api/open-folder') return tutJson({ ok: true });
+    return tutJson({ ok: true });
+  } catch (e) {
+    return tutJson({ error: String(e) }, 500);
+  }
+}
+
+// 沙盒上传：文件只读入内存生成预览 URL，不上传服务器
+async function tutUpload(baseId, type, fd) {
+  const files = fd.getAll('files');
+  if (!files.length) return tutJson({ error: 'no files' }, 400);
+  const scan = tutorialDb.scans[baseId] || (tutorialDb.scans[baseId] = tutEmptyScan());
+  const block = scan[type];
+  const conflictAction = fd.get('conflict_action') || '';
+  const existing = new Set();
+  for (const k of ['data', 'process', 'image', 'others']) for (const it of block[k]) existing.add(it.filename);
+  const conflicts = files.map(f => `${type}_${baseId}_${f.name}`).filter(n => existing.has(n));
+  if (conflicts.length && !conflictAction) return tutJson({ conflict: true, conflicts }, 409);
+  const rules = { Raman: { data: ['.txt'], process: ['.opju', '.opj', '.origin'] }, SEM: { data: ['.txt'], process: [] }, AFM: { data: ['.ibw'], process: ['.gwy'] } };
+  const saved = [];
+  for (const f of files) {
+    let finalName = `${type}_${baseId}_${f.name}`;
+    if (existing.has(finalName)) {
+      if (conflictAction === 'skip') continue;
+      if (conflictAction === 'timestamp') {
+        const ext = getExt(finalName);
+        finalName = finalName.slice(0, -ext.length) + '_' + Date.now() + ext;
+      } else { // overwrite
+        for (const k of ['data', 'process', 'image', 'others']) block[k] = block[k].filter(it => it.filename !== finalName);
+        scan.all_images = scan.all_images.filter(it => it.filename !== finalName);
+      }
+    }
+    const ext = getExt(finalName);
+    const rel = `tutorial://${baseId}-${type}/${finalName}`;
+    const item = { filename: finalName, rel_path: rel };
+    if (IMG_EXT_LIST.includes(ext)) {
+      tutorialBlobUrls[rel] = URL.createObjectURL(f);
+      block.image.push(item);
+      scan.all_images.push({ type, ...item });
+    } else if (rules[type].data.includes(ext)) block.data.push(item);
+    else if (rules[type].process.includes(ext)) block.process.push(item);
+    else block.others.push(item);
+    existing.add(finalName);
+    saved.push(finalName);
+  }
+  for (const k of ['data', 'process', 'image', 'others']) block[k].sort((a, b) => a.filename.localeCompare(b.filename));
+  return tutJson({ saved, scan });
+}
+
+// ---------- 教程示例数据 ----------
+function tutTemplate(name) {
+  return {
+    名称: name || '示例-氧化铝科晶模板',
+    板块一: { 基底类型: 'α-氧化铝', 基底品牌: '科晶', 批次: '2026-A01', 批号: '', 斜切方向: 'A面', 斜切角度: '0.5', 定位边: 'M向' },
+    板块二: {
+      划片处理方式: '电子学院-晶圆划片机', 定向方向: '长边定向', 处理过程: '加载前退火',
+      加载前清洗方法: '纯水-丙酮-乙醇-纯水', 加载前退火氛围: '空气-304无催化剂',
+      加载前退火温度: '1000', 加载前退火升温时长: '2', 加载前退火恒温时长: '2', 加载前退火降温时长: '4',
+      催化剂加载方式: '离子注入', 催化剂元素: 'Fe', 剂量: '1E15', 能量: '30',
+      加载后退火氛围: '空气-304无催化剂', 加载后退火温度: '1000',
+      加载后退火升温时长: '2', 加载后退火恒温时长: '2', 加载后退火降温时长: '4',
+    },
+  };
+}
+function tutBase(id, tplName, waferNo) {
+  const t = tutTemplate(tplName);
+  t.板块一.批号 = waferNo || '1';
+  return { 编号: id, 基底模板: tplName || '', 板块一: t.板块一, 板块二: t.板块二, 板块三附加: {} };
+}
+function tutGrowth(id, baseIds) {
+  return {
+    生长编号: id, 参与基底编号: baseIds,
+    板块三: {
+      操作人: '张三', CVD设备: '水平炉-304西面上',
+      升温时长: '60', 升温时氩气流量: '200', 稳定时长: '10', 稳定时氩气流量: '200',
+      温度: '800', 预还原时长: '10', 预还原氩气流量: '200', 预还原氢气流量: '100',
+      生长时长: '30', 生长氩气流量: '200', 生长氢气流量: '100', 生长乙醇流量: '50',
+      冷却氩气流量: '200', 清洗: '生长前1次-生长后1次', 基底尺寸: '4 mm*6 mm',
+    },
+  };
+}
+function tutExtra() {
+  return { 生长日期: todayStr(), 生长开始具体时间: '09:30', 生长开始时室内温度: '23', 生长开始时室内湿度: '45', 摆放位置: '左', 生长备注: '' };
+}
+
+// 画一张仿真 SEM 示例图（dataURL），仅存在于内存
+function tutImageDataUrl(seed) {
+  const c = document.createElement('canvas');
+  c.width = 480; c.height = 360;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#1a1d22'; ctx.fillRect(0, 0, 480, 360);
+  let s = seed * 997 + 7;
+  const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  for (let i = 0; i < 2600; i++) {
+    ctx.fillStyle = `rgba(255,255,255,${rnd() * 0.06})`;
+    ctx.fillRect(rnd() * 480, rnd() * 360, 2, 2);
+  }
+  for (let i = 0; i < 46; i++) {
+    const x = rnd() * 480, y = rnd() * 360, len = 30 + rnd() * 90, a = rnd() * Math.PI;
+    ctx.strokeStyle = `rgba(210,220,230,${0.35 + rnd() * 0.5})`;
+    ctx.lineWidth = 1 + rnd() * 2;
+    ctx.beginPath(); ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + Math.cos(a) * len / 2 + 12 * (rnd() - .5), y + Math.sin(a) * len / 2, x + Math.cos(a) * len, y + Math.sin(a) * len);
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#e8ecf0'; ctx.font = '13px sans-serif';
+  ctx.fillText(`示例 SEM 图 ${seed}`, 12, 22);
+  ctx.fillRect(340, 330, 100, 4);
+  ctx.fillText('1 μm', 372, 322);
+  return c.toDataURL('image/png');
+}
+function tutImageFile(name, seed) {
+  return fetch(tutImageDataUrl(seed)).then(r => r.blob()).then(b => new File([b], name, { type: 'image/png' }));
+}
+function tutScanWithImages(baseId, count) {
+  const scan = tutEmptyScan();
+  for (let i = 1; i <= (count || 4); i++) {
+    const name = `SEM_${baseId}_示例图${i}.png`;
+    const rel = `tutorial://${baseId}-SEM/${name}`;
+    tutorialBlobUrls[rel] = tutImageDataUrl(i);
+    scan.SEM.image.push({ filename: name, rel_path: rel });
+    scan.all_images.push({ type: 'SEM', filename: name, rel_path: rel });
+  }
+  const dName = `SEM_${baseId}_原始数据.txt`;
+  scan.SEM.data.push({ filename: dName, rel_path: `tutorial://${baseId}-SEM/${dName}` });
+  return scan;
+}
+
+// ---------- 自动填充示例 ----------
+function tutSet(group, values) {
+  const target = group === '板块三' ? currentGrowthData.板块三
+    : group === '板块三附加' ? currentGrowthData.板块三附加
+    : currentFormData[group];
+  Object.assign(target, values);
+}
+function tutFillS1() {
+  tutSet('板块一', { 基底类型: 'α-氧化铝', 基底品牌: '科晶', 批次: '2026-A01', 批号: '3', 斜切方向: 'A面', 斜切角度: '0.5', 定位边: 'M向' });
+  renderBaseForm();
+}
+function tutFillS2() {
+  tutSet('板块二', tutTemplate().板块二);
+  renderBaseForm();
+}
+function tutFillTplName() { document.getElementById('templateNameInput').value = '示例-氧化铝科晶模板'; }
+function tutApplyTpl() {
+  const name = allTemplates[0] ? allTemplates[0].名称 : '';
+  if (!name) { alert('当前还没有模板，请先创建'); return; }
+  document.getElementById('f_模板').value = name;
+  applyTemplate();
+}
+function tutFillS3() {
+  tutSet('板块三', tutGrowth('GX', []).板块三);
+  tutSet('板块三附加', tutExtra());
+  renderGrowthForm();
+}
+function tutCopyGrowth() {
+  const gid = allGrowths[0] ? allGrowths[0].生长编号 : '';
+  if (!gid) { alert('当前还没有可复制的生长参数'); return; }
+  document.getElementById('f_复制生长').value = gid;
+  copyFromGrowth();
+}
+async function tutUploadDemo() {
+  const files = [];
+  for (let i = 1; i <= 3; i++) files.push(await tutImageFile(`示例SEM图${i}.png`, i));
+  await doUpload('S001', 'SEM', files, 'overwrite');
+}
+async function tutBatchDemo() {
+  const names = ['001 M1.png', '001-M2.png', '002 test.png', '无编号图片.png'];
+  const files = [];
+  for (let i = 0; i < names.length; i++) files.push(await tutImageFile(names[i], i + 1));
+  planBatchSemImport(files);
+}
+function tutAnnotDemo() {
+  if (!viewerImages.length) return;
+  viewerCurrentAnnot = { 覆盖度: '85', 基底管顺直性: '最理想', 飞行管情况: '较少', 密度: '12' };
+  renderImageViewerFields();
+  saveViewerAnnotation();
+}
+function tutColsDemo() {
+  const keys = ['meta.编号', 'meta.基底模板', 'meta.生长编号', 's1.基底类型', 's2.催化剂元素', 's3.CVD设备', 's3.温度', 's3.生长时长', 's3e.生长日期', 's3e.本设备当天实际炉序', 'agg.密度（从图片）'];
+  tableVisibleCols = new Set(keys.filter(k => TABLE_COL_MAP[k]));
+  saveTableVisibleCols();
+  openColumnSelector();
+  renderTableView();
+}
+function tutFillTableTplName() { document.getElementById('tableTplName').value = '常用字段'; }
+function tutFillEventDemo() {
+  if (!document.getElementById('eventFormModalMask').classList.contains('show')) openEventForm();
+  document.getElementById('ev_事件类型').value = '更换乙醇并清洁乙醇罐';
+  onEventTypeChange();
+  document.getElementById('ev_炉子').value = '小喷淋炉';
+  document.getElementById('ev_更换前乙醇状态').value = '乙醇已使用较长时间，罐底有少量杂质';
+  document.getElementById('ev_更换后乙醇状态').value = '已更换新乙醇，乙醇罐已清洁';
+  document.getElementById('ev_更换乙醇试剂厂家').value = '示例试剂厂家';
+  document.getElementById('ev_乙醇试剂状态').value = '新开封';
+  onReagentStatusChange();
+  document.getElementById('ev_事件日期').value = todayStr();
+  onEventDateChange();
+  document.getElementById('ev_事件时间').value = '10:00';
+  document.getElementById('ev_事件描述').value = '示例：更换小喷淋炉的乙醇，并完成乙醇罐清洁。';
+  document.getElementById('ev_备注').value = '教程演示数据';
+}
+
+// ---------- 步骤前置保障（用户跳过操作时也能继续） ----------
+function tutEnsureTemplate() {
+  if (!tutorialDb.templates.length) tutorialDb.templates.push(tutTemplate());
+  allTemplates = tutorialDb.templates;
+  updateTemplateSelect();
+}
+function tutEnsureBase(id) {
+  tutEnsureTemplate();
+  if (!tutorialDb.bases.some(b => b.编号 === id)) {
+    tutorialDb.bases.push(tutBase(id, tutorialDb.templates[0].名称));
+  }
+}
+function tutEnsureGrowth(gid, baseIds) {
+  tutEnsureBase(baseIds[0]);
+  if (!tutorialDb.growths.some(g => g.生长编号 === gid)) {
+    tutorialDb.growths.push(tutGrowth(gid, baseIds));
+    tutorialDb.bases.find(b => b.编号 === baseIds[0]).板块三附加 = tutExtra();
+  }
+}
+function tutEnsureEvent() {
+  let ev = tutorialDb.events.find(e => e.事件编号 === 'E001');
+  if (!ev) {
+    ev = {
+      事件编号: 'E001', 事件类型: '更换乙醇并清洁乙醇罐', 事件日期: todayStr(), 事件时间: '10:00',
+      炉子: '小喷淋炉', 更换前乙醇状态: '乙醇已使用较长时间，罐底有少量杂质',
+      更换后乙醇状态: '已更换新乙醇，乙醇罐已清洁', 更换乙醇试剂厂家: '示例试剂厂家',
+      乙醇试剂状态: '新开封', 开封日期: todayStr(),
+      事件描述: '示例：更换小喷淋炉的乙醇，并完成乙醇罐清洁。', 备注: '教程演示数据',
+    };
+    tutorialDb.events.unshift(ev);
+  }
+  if (!allEvents.some(e => e.事件编号 === 'E001')) allEvents.unshift(ev);
+  return ev;
+}
+function tutCloseAllForms() {
+  try { closeBaseForm(); } catch (e) {}
+  try { closeGrowthForm(); } catch (e) {}
+  try { closeResultForm(); } catch (e) {}
+  try { if (editingTemplateName) reallyCloseEditTemplate(); } catch (e) {}
+  document.querySelectorAll('.modal-mask.show').forEach(x => { if (x.id !== 'tutorialMenuMask') x.classList.remove('show'); });
+}
+
+// ---------- 八段教程 ----------
+const TUTORIALS = [
+  {
+    title: '新建一批生长衬底的信息模板',
+    desc: '学习什么是基底模板，如何把一批衬底共有的板块一、板块二信息保存成模板。',
+    setup() { return tutNewDb(); },
+    steps: [
+      { title: '什么是基底模板？', target: null,
+        text: `一片晶圆通常会切成多片基底，它们的<b>板块一（基底信息）</b>和<b>板块二（基底处理）</b>往往相同：同类型、同品牌、同晶圆号、同样的退火和催化剂工艺。<br>把这套信息存成「模板」，之后这片晶圆切出的每片基底只需套用模板即可，不用重复填写。<br><br>注意：<b>同一批晶圆里，不同晶圆的处理方式也可能不同</b>（板块二可能有差异），所以通常一个晶圆存一个模板，晶圆号也属于模板信息。<br><br>本段教程带你从零创建一个模板。` },
+      { title: '打开新建基底窗口', target: '#baseModalTitle',
+        run() { openBaseForm(); },
+        text: `模板的创建入口在「+ 新建基底」窗口里（已为你打开）。<br>顶部两项：<ul><li><b>基底编号</b>：留空则自动生成 S001、S002…</li><li><b>从模板填充</b>：套用已有模板，本段先不用</li></ul>` },
+      { title: '填写板块一 · 基底信息', target: '#section1Container',
+        auto: { label: '自动填充示例', fn: 'tutFillS1' },
+        text: `带红色 <b style="color:#e74c3c">*</b> 的是必填项（如基底类型、批次）。<b>必填只提醒、不限制保存</b>：保存时若缺项，窗口顶部会列出缺失清单。<br><br>点「自动填充示例」或自行填写。` },
+      { title: '填写板块二 · 基底处理（字段联动）', target: '#section2Container',
+        auto: { label: '自动填充示例', fn: 'tutFillS2' },
+        text: `注意<b>字段联动</b>逻辑：<ul><li>「处理过程」选<b>加载前退火</b>，才展开加载前清洗/退火系列字段</li><li>「催化剂加载方式」选<b>离子注入</b>，出现元素、剂量、能量，还可以「+ 添加元素」做元素2、元素3的多元素注入；选<b>旋涂/滴涂</b>则换成浓度、体积等字段</li><li>下拉选「其他…」可输入自定义值</li></ul>点「自动填充示例」看看效果。` },
+      { title: '保存为新模板', target: '#templateNameModalMask .modal', keep: ['baseModalMask'],
+        run() {
+          if (!document.getElementById('baseModalMask').classList.contains('show')) {
+            openBaseForm(); tutFillS1(); tutFillS2();
+          }
+          saveAsTemplate();
+        },
+        text: `窗口底部的<b>「保存为新模板」</b>会把当前板块一、二的内容存成模板（已为你打开命名窗口）。<br>输入模板名称后点「保存」。也可以点引导卡片上的自动填充。`,
+        auto: { label: '自动填入模板名', fn: 'tutFillTplName' } },
+      { title: '去基底模板管理看看', target: '#templateList',
+        run() { tutCloseAllForms(); tutEnsureTemplate(); openTemplateManager(); },
+        text: `「基底模板管理」里可以：<ul><li><b>⠿ 拖拽排序</b>：新建基底的下拉列表顺序与这里一致</li><li><b>编辑内容</b>：保存时可选「不更改已建样品 / 同步全部 / 同步但不含备注」</li><li><b>重命名</b>：已归属该模板的基底会同步更新归属</li><li><b>📜</b>：查看每次编辑的字段级日志</li></ul>` },
+      { title: '完成', target: null,
+        run() { tutCloseAllForms(); loadAll(); },
+        text: `🎉 第一段教程完成！你学会了创建和管理基底模板。<br>下一段「复用模板新建生长衬底」将学习如何用模板快速建档。` },
+    ],
+  },
+  {
+    title: '复用模板新建生长衬底',
+    desc: '用已有模板一键填充板块一、二，编号自动分配，几秒建立基底档案。',
+    setup() { const db = tutNewDb(); db.templates.push(tutTemplate()); return db; },
+    steps: [
+      { title: '准备工作', target: null,
+        text: `沙盒里已经有一个示例模板「示例-氧化铝科晶模板」。<br>本段学习：如何用模板在几秒钟内建好一片新基底。` },
+      { title: '打开新建基底窗口', target: '#baseModalTitle', run() { openBaseForm(); },
+        text: `点击「+ 新建基底」（已为你打开）。这次我们使用<b>「从模板填充」</b>下拉框。` },
+      { title: '选择模板，一键填充', target: '#f_模板',
+        auto: { label: '自动选择模板', fn: 'tutApplyTpl' },
+        text: `在下拉框选择示例模板（或点「自动选择模板」），确认后板块一、二被模板内容覆盖。<br><br>两个要点：<ul><li><b>模板归属被记住</b>：之后你随便改内容，基底仍然归属这个模板，用于筛选和模板同步</li><li>填充的是<b>副本</b>：修改基底不会反过来改模板</li></ul>` },
+      { title: '只改个别字段，然后保存', target: '#baseModalMask .modal-footer',
+        run() { if (!document.getElementById('baseModalMask').classList.contains('show')) openBaseForm(); },
+        text: `模板信息已填好，一般无需改动，直接点右下角<b>「保存」</b>即可。编号留空会自动分配 S001。<br>如果必填项有缺，顶部会出现黄色提醒条——仅提醒，不影响保存。` },
+      { title: '完成', target: null,
+        run() { tutEnsureBase('S001'); tutCloseAllForms(); loadAll(); },
+        text: `🎉 新基底已出现在卡片列表中。每张卡片分四个板块，右上角有 编辑 / 删除 / 📜日志 / 🔄重新扫描。<br>下一段学习填写生长参数。` },
+    ],
+  },
+  {
+    title: '填写基底的生长参数',
+    desc: '为基底新建生长实验：CVD设备、温度、气体流量、生长序列、炉序等核心操作。',
+    setup() { const db = tutNewDb(); db.templates.push(tutTemplate()); db.bases.push(tutBase('S001', '示例-氧化铝科晶模板')); return db; },
+    steps: [
+      { title: '什么是生长参数？', target: null,
+        text: `<b>板块三（生长参数）</b>记录一次 CVD 生长实验。一次实验可以放一片基底，也可以同时放多片基底，因此一个生长参数（G001…）可以<b>绑定一片或多片基底</b>；绑定多片基底时，它们共享同一套参数，炉序也相同。` },
+      { title: '打开生长实验表单', target: '#baseChecklist',
+        run() { tutEnsureBase('S001'); openGrowthForm('S001'); },
+        text: `卡片板块三里的「+ 新建生长实验」已为你打开。<br>顶部<b>「参与基底」</b>勾选本次一起生长的基底；已被其他生长占用的基底会置灰。` },
+      { title: '填写板块三参数', target: '#baseChecklist',
+        auto: { label: '自动填充示例', fn: 'tutFillS3' },
+        text: `选择 <b>CVD设备</b>后表单按设备联动：<ul><li><b>小喷淋炉</b>：上/下温区、压力、片距、喷淋等</li><li><b>水平炉</b>：单一「温度」</li></ul>下方附加区还有生长日期（默认今天）、开始时间、室内温湿度、摆放位置（选项随设备变化）。<br>点「自动填充示例」体验。` },
+      { title: '生长程序序列', target: '#section3Container .seq-section',
+        text: `系统根据参数<b>自动生成紧凑序列</b>（时刻:数值）：<ul><li>温度：相邻两点不同=匀速升/降温，相同=恒温，末点=停止加热，初始固定 25℃</li><li>气体：数值从该时刻保持到下一时刻；不填冷却气体则末点自动归 0</li></ul>参数改动会实时重算；复杂程序可勾选<b>「自定义序列」</b>手写（Enter 自动加行，× 删行）；「🔄 生成序列」可随时重新生成。` },
+      { title: '本设备当天实际炉序', target: '#furnaceBlock',
+        text: `同一设备、同一生长日期的实验按<b>开始时间</b>自动排出当天第几炉：<ul><li>勾选<b>「第一炉空跑程序」</b>后，当天炉序从 2 开始</li><li>「手动指定炉序」可插入编号，其后的炉自动接着编</li><li>炉序会显示在卡片和表格里</li></ul>` },
+      { title: '保存', target: '#growthModalMask .modal-footer',
+        run() {
+          if (!document.getElementById('growthModalMask').classList.contains('show')) {
+            tutEnsureBase('S001'); openGrowthForm('S001');
+          }
+        },
+        text: `点<b>「保存」</b>。板块三参数存到生长编号下，日期/温湿度等附加信息存到当前基底。` },
+      { title: '完成', target: null,
+        run() { tutEnsureGrowth('G001', ['S001']); tutCloseAllForms(); loadAll(); },
+        text: `🎉 卡片板块三现在显示生长参数和炉序；自定义序列会以网格形式展示在卡片上。<br>下一段学习如何复用已有生长参数。` },
+    ],
+  },
+  {
+    title: '复用生长参数，填写基底的生长参数',
+    desc: '同一工艺再做一炉：从已有生长实验复制参数，只改少量字段。',
+    setup() {
+      const db = tutNewDb(); db.templates.push(tutTemplate());
+      db.bases.push(tutBase('S001', '示例-氧化铝科晶模板'));
+      db.bases.push(tutBase('S002', '示例-氧化铝科晶模板', '2'));
+      db.growths.push(tutGrowth('G001', ['S001']));
+      db.bases[0].板块三附加 = tutExtra();
+      return db;
+    },
+    steps: [
+      { title: '场景', target: null,
+        text: `沙盒里 S001 已经做过生长 G001，现在 S002 要用几乎相同的工艺再做一炉。<br>从头填太麻烦，直接<b>复制</b>。` },
+      { title: '为 S002 新建生长实验', target: '#growthModalTitle',
+        run() { tutEnsureBase('S002'); openGrowthForm('S002'); },
+        text: `在 S002 卡片上点「+ 新建生长实验」（已打开）。注意顶部<b>「从已有生长实验复制板块三信息」</b>下拉框。` },
+      { title: '复制 G001 的参数', target: '#f_复制生长',
+        auto: { label: '自动复制 G001', fn: 'tutCopyGrowth' },
+        text: `选择 G001 并确认（或点自动复制）。<br><b>不会复制</b>的字段：生长日期、生长开始具体时间、室内温度、室内湿度、摆放位置、生长备注——这些每次实验都不同，需要重新填。` },
+      { title: '微调并保存', target: '#growthModalMask .modal-footer',
+        run() {
+          if (!document.getElementById('growthModalMask').classList.contains('show')) {
+            tutEnsureBase('S002'); openGrowthForm('S002');
+          }
+        },
+        text: `比如把生长时长改成 40 min，填上日期/温湿度，点<b>保存</b>。系统会为 S002 生成新的生长编号 G002，生长参数序列格式会按新参数自动重算。` },
+      { title: '完成', target: null,
+        run() { tutEnsureGrowth('G002', ['S002']); tutCloseAllForms(); loadAll(); },
+        text: `🎉 现在 S001→G001、S002→G002。<br>「⚙️ 生长参数管理」里还能改绑基底、重命名编号、删除参数（都有日志）。` },
+    ],
+  },
+  {
+    title: '导入生长基底表征数据',
+    desc: 'Raman/SEM/AFM 文件的上传、拖拽、批量导入 SEM、同名冲突处理。',
+    setup() {
+      const db = tutNewDb(); db.templates.push(tutTemplate());
+      db.bases.push(tutBase('S001', '示例-氧化铝科晶模板'));
+      db.growths.push(tutGrowth('G001', ['S001']));
+      db.bases[0].板块三附加 = tutExtra();
+      return db;
+    },
+    steps: [
+      { title: '表征文件的组织方式', target: null,
+        text: `每片基底有三个附件区：<b>Raman / SEM / AFM</b>，文件按类型自动归类：<ul><li>Raman：.txt=数据，.opj/.opju=处理文件，图片=谱图</li><li>SEM：.txt=数据，图片=SEM 图</li><li>AFM：.ibw=数据，.gwy=处理文件，图片=AFM 图</li></ul>同名旧文件覆盖前会自动归档到 _history/。` },
+      { title: '上传 SEM 图片', target: '#drop_S001_SEM',
+        auto: { label: '生成并导入 3 张示例图', fn: 'tutUploadDemo' },
+        text: `三种上传方式：<ul><li>「+ 上传文件」选择文件</li><li>「+ 上传文件夹」整个文件夹导入</li><li>直接把文件<b>拖到虚线框</b></li></ul>点「生成并导入 3 张示例图」试试（图片只在内存生成，不读你的硬盘）。` },
+      { title: '批量导入 SEM（按文件名识别编号）', target: 'button[onclick="openBatchSemImport()"]',
+        auto: { label: '演示批量导入', fn: 'tutBatchDemo' },
+        text: `顶栏「🖼 批量导入SEM图片」适合一次导入一大批：<br>文件名<b>前 1~4 位数字</b>识别为样品编号（数字后用空格或 - 分隔），如 <code>001 M1.png</code>→S001；同名文件自动跳过，无法识别的会列出原因。<br>点「演示批量导入」看完整流程。` },
+      { title: '同名冲突处理', target: null,
+        text: `再次上传同名文件会弹窗让你选：<ul><li><b>取消上传</b></li><li><b>新文件加时间戳</b>：两份都保留</li><li><b>覆盖旧文件</b>：旧版自动归档，可回溯</li></ul>` },
+      { title: '完成', target: null,
+        run() { tutCloseAllForms(); loadAll(); },
+        text: `🎉 导入完成！板块四出现缩略图（最多显示 10 张，多余显示 +N）、文件列表和「共 N 张图片」。<br>下一段学习看图与标注。` },
+    ],
+  },
+  {
+    title: '查看与管理生长基底的表征数据',
+    desc: '看图器缩放、图片标注（覆盖度/密度等）、标注如何自动汇总到卡片和表格。',
+    setup() {
+      const db = tutNewDb(); db.templates.push(tutTemplate());
+      db.bases.push(tutBase('S001', '示例-氧化铝科晶模板'));
+      db.growths.push(tutGrowth('G001', ['S001']));
+      db.bases[0].板块三附加 = tutExtra();
+      db.scans.S001 = tutScanWithImages('S001', 4);
+      return db;
+    },
+    steps: [
+      { title: '打开看图器', target: '#imageViewerMask',
+        run() { const imgs = (allScans.S001 || {}).all_images || []; if (imgs.length) openImageViewer('S001', imgs[0].rel_path); },
+        text: `点击任意缩略图进入看图器（已打开）。左侧大图，右侧标注面板，底部有「上一张/下一张」和关闭（ESC）。` },
+      { title: '缩放与拖动', target: '#imageViewerImg',
+        text: `在图片上试试：<ul><li><b>双击</b>：以双击点为中心放大 3 倍</li><li><b>Ctrl + 滚轮</b>：精细缩放</li><li>放大后<b>按住拖动</b>平移</li><li><b>右键</b>：复位</li></ul>另外，缩略图可以直接<b>拖进 PPT</b>，拖出的是原图。` },
+      { title: '图片标注', target: '#ivFieldsContainer',
+        auto: { label: '自动填写标注示例', fn: 'tutAnnotDemo' },
+        text: `右侧可填<b>覆盖度、基底管顺直性、飞行管情况、密度</b>，标注跟随图片而不是基底，切换图片各自独立，输入后<b>自动保存</b>（显示"已保存 ✓"）。<br>SEM 图的密度会显示为缩略图角标。` },
+      { title: '标注的自动汇总', target: null,
+        text: `卡片和表格里的「xxx（从图片）」字段会<b>自动聚合所有图片的标注</b>，用「；」连接；顺直性等字段自动去重。<br>「板块四文本字段」里填的是<b>整体值</b>，与图片值并列展示，互不覆盖。` },
+      { title: '文件管理', target: null,
+        text: `文件列表可点击定位到所在文件夹；「展开全部」查看多余文件；Raman/AFM 会根据文件齐备情况提示「未表征 / 数据未处理 / 谱图未制作」。` },
+      { title: '完成', target: null,
+        run() { try { closeImageViewer(); } catch (e) {} loadAll(); },
+        text: `🎉 表征数据的查看与管理就学完了。下一段学习高效的表格视图。` },
+    ],
+  },
+  {
+    title: '使用表格视图',
+    desc: '全字段表格、排序、显示/隐藏列、字段模板、冻结列，像 Excel 一样浏览数据。',
+    setup() {
+      const db = tutNewDb(); db.templates.push(tutTemplate());
+      db.bases.push(tutBase('S001', '示例-氧化铝科晶模板'));
+      db.bases.push(tutBase('S002', '示例-氧化铝科晶模板', '2'));
+      db.bases.push(tutBase('S003', '示例-氧化铝科晶模板', '3'));
+      db.growths.push(tutGrowth('G001', ['S001']));
+      db.growths.push(tutGrowth('G002', ['S002', 'S003']));
+      db.bases.forEach(b => b.板块三附加 = tutExtra());
+      db.scans.S001 = tutScanWithImages('S001', 2);
+      return db;
+    },
+    steps: [
+      { title: '切换到表格视图', target: '#tableViewContainer .tv-toolbar',
+        run() { if (viewMode !== 'table') toggleViewMode(); },
+        text: `顶栏「📋 表格视图」已切换。<b>每行一片基底</b>，列覆盖所有字段（基本信息 + 板块一~四 + 图片标注聚合）。<br>点击任意行可直接打开该基底的编辑窗口。` },
+      { title: '排序', target: '#tvTableWrap',
+        text: `点击表头排序：第一次升序 ▲，第二次降序 ▼，第三次取消。数字按数值排，文字按拼音排；「—」表示该字段对这片基底<b>不适用</b>（如未选离子注入就没有剂量列）。` },
+      { title: '选择显示字段', target: '#columnSelectorModalMask .modal',
+        run() { openColumnSelector(); },
+        auto: { label: '套用一组常用字段', fn: 'tutColsDemo' },
+        text: `「⚙ 选择显示字段」可按板块勾选要看的列（已打开）。选择会记住，下次打开仍是这套列。` },
+      { title: '保存为字段模板', target: '#saveTableTplModalMask .modal',
+        run() { document.getElementById('columnSelectorModalMask').classList.remove('show'); openSaveTableTemplate(); },
+        auto: { label: '自动填入模板名', fn: 'tutFillTableTplName' },
+        text: `系统预设<b>「必填项（系统预设）」</b>模板，可一键仅显示所有必填字段。常用列组合也可<b>「保存为字段模板」</b>：自动生成预览图，之后在「快速切换模板」下拉一键应用；自定义模板可在「📁 字段模板管理」里删除。` },
+      { title: '冻结列', target: '#tvFreezeId',
+        run() { document.getElementById('saveTableTplModalMask').classList.remove('show'); },
+        text: `列很多时需要横向滚动。<b>「冻结编号列」</b>默认开启，滚动时编号始终钉在左侧；「📌 选择冻结列」可冻结任意列。` },
+      { title: '表格里的特殊列', target: null,
+        text: `<ul><li><b>生长程序序列</b>：紧凑文本显示；旧数据没有序列时会按参数现场生成</li><li><b>本设备当天实际炉序</b>：同设备同日期自动计算</li><li><b>催化剂元素/剂量/能量</b>：多元素用「；」聚合</li><li><b>Raman/SEM/AFM 图片数</b>：自动统计附件数量</li></ul>` },
+      { title: '刷新最新数据', target: 'button[onclick="refreshAll()"]',
+        run() { tutCloseAllForms(); if (viewMode !== 'table') toggleViewMode(); },
+        text: `顶栏<b>「🔄 刷新」</b>会重新读取基底、模板、生长参数、事件记录和附件文件，并更新当前页面。其他窗口修改了数据，或手动向附件文件夹加入文件后，可点击刷新获取最新内容。<br>刷新<b>不会清空或修改实验数据</b>。` },
+      { title: '完成', target: null,
+        run() { tutCloseAllForms(); },
+        text: `🎉 表格视图教程完成。日常使用时：模板建档 → 生长参数 → 导入表征 → 看图标注 → 表格总览，就是完整流程。<br>下一段学习事件记录。` },
+    ],
+  },
+  {
+    title: '使用事件记录',
+    desc: '记录设备维护、异常和其他实验事件，学习新建、查看、编辑与删除。',
+    setup() { return tutNewDb(); },
+    steps: [
+      { title: '什么是事件记录？', target: 'button[onclick="openEventsModal()"]',
+        text: `顶栏<b>「📝 事件记录」</b>用于保存不完全属于某一片基底的实验事件，例如更换乙醇并清洁乙醇罐、设备异常或其他事项。每条事件有独立编号，并按日期和时间排列。` },
+      { title: '打开事件记录', target: '#eventsModalMask h2',
+        run() { openEventsModal(); },
+        text: `点击「📝 事件记录」（已打开）。这里显示所有事件卡片；点击右上角<b>「+ 新建事件」</b>可创建记录。` },
+      { title: '选择事件类型', target: '#ev_事件类型',
+        run() { openEventForm(); },
+        auto: { label: '自动填写事件示例', fn: 'tutFillEventDemo' },
+        text: `事件类型有三种：<ul><li><b>更换乙醇并清洁乙醇罐</b>：展开炉子、乙醇状态、试剂信息和图片上传等专用字段</li><li><b>异常</b>：记录设备或实验异常</li><li><b>其他</b>：可输入自定义事件类型</li></ul>可手动选择，也可点击「自动填写事件示例」。` },
+      { title: '填写并保存', target: '#eventFormModalMask .modal-footer',
+        run() { if (!document.getElementById('eventFormModalMask').classList.contains('show')) openEventForm(); },
+        auto: { label: '自动填写事件示例', fn: 'tutFillEventDemo' },
+        text: `填写事件日期、时间、描述和备注；日期和时间可用下方快捷按钮。选择「更换乙醇并清洁乙醇罐」时，还可上传多张相关图片。<br>完成后点<b>「保存」</b>，系统自动分配事件编号（E001…）。` },
+      { title: '查看与管理事件', target: '#eventsListContainer',
+        run() { tutEnsureEvent(); closeEventForm(); openEventsModal(); },
+        text: `保存后，事件卡片显示编号、类型、日期时间和描述。右侧按钮：<ul><li><b>查看</b>：打开完整详情</li><li><b>编辑</b>：修改后重新保存</li><li><b>删除</b>：确认后删除该事件</li></ul>` },
+      { title: '事件详情', target: '#eventDetailModalMask .modal',
+        run() { const ev = tutEnsureEvent(); closeEventsModal(); viewEventDetail(ev.事件编号); },
+        text: `详情页集中显示该事件的所有字段；有图片时也会显示图片。点击右下角<b>「编辑」</b>可直接修改，点击「关闭」返回。` },
+      { title: '完成', target: null,
+        run() { tutCloseAllForms(); loadAll(); },
+        text: `🎉 事件记录教程完成。八段教程可分别学习，也可以按实际需要随时进入和退出。` },
+    ],
+  },
+];
+
+// ---------- 引导驱动 ----------
+function openTutorialMenu() {
+  if (tutorialActive) { alert('教程正在进行中，点引导卡片上的「退出教程」可结束。'); return; }
+  document.getElementById('tutorialMenuList').innerHTML = TUTORIALS.map((t, i) => `
+    <div class="tut-menu-item">
+      <span class="tut-no">${i + 1}</span>
+      <div><h4>${esc(t.title)}</h4><p>${esc(t.desc)}</p></div>
+      <button class="btn btn-primary btn-sm" onclick="startTutorial(${i})">开始学习</button>
+    </div>`).join('');
+  document.getElementById('tutorialMenuMask').classList.add('show');
+}
+
+async function startTutorial(i) {
+  if (!confirm('即将进入教程沙盒环境：\n\n✅ 教程中的所有操作（新建、修改、上传等）只作用于临时演示数据；\n✅ 与你的真实数据完全隔离，退出教程后一律不保存；\n✅ 可随时点「退出教程」结束。\n\n开始学习「' + TUTORIALS[i].title + '」吗？')) return;
+  document.getElementById('tutorialMenuMask').classList.remove('show');
+  tutorialRealFetch = window.fetch.bind(window);
+  tutSavedState = {
+    viewMode,
+    visibleCols: localStorage.getItem('tableVisibleCols'),
+    frozenCols: localStorage.getItem('tableFrozenCols'),
+  };
+  tutorialBlobUrls = {};
+  tutorialDb = TUTORIALS[i].setup();
+  tutorialActive = true;
+  tutorialIdx = i;
+  window.fetch = tutorialMockFetch;
+  // 建立引导层 DOM
+  const spot = document.createElement('div'); spot.id = 'tutSpotlight'; document.body.appendChild(spot);
+  const panel = document.createElement('div'); panel.id = 'tutPanel'; document.body.appendChild(panel);
+  await loadAll();
+  tutShowStep(0);
+  tutRafId = requestAnimationFrame(tutLoop);
+}
+
+function tutCurrentStep() { return TUTORIALS[tutorialIdx].steps[tutorialStepIdx]; }
+
+function tutShowStep(n) {
+  const steps = TUTORIALS[tutorialIdx].steps;
+  if (n < 0) n = 0;
+  if (n >= steps.length) { finishTutorial(); return; }
+  tutorialStepIdx = n;
+  tutManualPos = null;
+  const st = steps[n];
+  // 步骤切换时只保留本步骤目标所在的弹窗，避免上一步弹窗覆盖当前步骤。
+  // 目标仍在同一弹窗内时保留原窗口和已填写内容；run() 随后可继续打开或更新目标窗口。
+  const targetEl = tutTargetEl(st);
+  const keepMask = targetEl ? targetEl.closest('.modal-mask') : null;
+  const keepMasks = new Set((st.keep || []).map(id => document.getElementById(id)).filter(Boolean));
+  if (keepMask) keepMasks.add(keepMask);
+  document.querySelectorAll('.modal-mask.show').forEach(mask => {
+    if (!keepMasks.has(mask) && mask.id !== 'tutorialMenuMask') mask.classList.remove('show');
+  });
+  try { if (st.run) st.run(); } catch (e) { console.warn('教程步骤执行出错', e); }
+  const autoBtn = st.auto
+    ? `<button class="btn btn-warn btn-sm" onclick="${st.auto.fn}()">✨ ${esc(st.auto.label)}</button>` : '';
+  document.getElementById('tutPanel').innerHTML = `
+    <span class="tut-badge">📖 教程 ${tutorialIdx + 1} · 第 ${n + 1} / ${steps.length} 步 · 沙盒数据不保存</span>
+    <h3>${esc(st.title)}</h3>
+    <div class="tut-text">${st.text}</div>
+    <div class="tut-nav">
+      ${autoBtn}
+      <button class="btn btn-ghost btn-sm" ${n === 0 ? 'disabled' : ''} onclick="tutShowStep(${n - 1})">← 上一步</button>
+      <button class="btn btn-primary btn-sm" onclick="tutShowStep(${n + 1})">${n === steps.length - 1 ? '完成教程 ✓' : '下一步 →'}</button>
+      <button class="btn btn-danger btn-sm" style="margin-left:auto" onclick="exitTutorial()">退出教程</button>
+    </div>`;
+  // 滚动到目标位置一次
+  setTimeout(() => {
+    const el = tutTargetEl(st);
+    if (el) { try { el.scrollIntoView({ block: 'center', behavior: 'instant' }); } catch (e) { el.scrollIntoView(); } }
+  }, 50);
+}
+
+function tutTargetEl(st) {
+  if (!st || !st.target) return null;
+  try { return typeof st.target === 'function' ? st.target() : document.querySelector(st.target); } catch (e) { return null; }
+}
+
+function tutLoop() {
+  if (!tutorialActive) return;
+  tutPosition();
+  tutRafId = requestAnimationFrame(tutLoop);
+}
+
+let tutManualPos = null; // 用户拖动卡片后使用手动位置
+function tutPosition() {
+  const st = tutCurrentStep();
+  const spot = document.getElementById('tutSpotlight');
+  const panel = document.getElementById('tutPanel');
+  if (!spot || !panel) return;
+  const el = tutTargetEl(st);
+  const pw = panel.offsetWidth || 410, ph = panel.offsetHeight || 300;
+  const W = window.innerWidth, H = window.innerHeight;
+  const r = (el && el.offsetParent !== null) ? el.getBoundingClientRect() : null;
+  if (r) {
+    spot.style.display = 'block';
+    spot.style.left = (r.left - 6) + 'px';
+    spot.style.top = (r.top - 6) + 'px';
+    spot.style.width = (r.width + 12) + 'px';
+    spot.style.height = (r.height + 12) + 'px';
+  } else {
+    spot.style.display = 'none';
+  }
+  if (tutManualPos) {
+    panel.style.left = tutManualPos.x + 'px';
+    panel.style.top = tutManualPos.y + 'px';
+    return;
+  }
+  // 候选位置：右→左→下→上→右上角→左下角，选第一个不遮挡目标且在视口内的
+  const clamp = (v, a, b) => Math.max(a, Math.min(v, b));
+  const cands = [];
+  if (r) {
+    cands.push([r.right + 20, clamp(r.top, 10, H - ph - 10)]);
+    cands.push([r.left - pw - 20, clamp(r.top, 10, H - ph - 10)]);
+    cands.push([clamp(r.left, 10, W - pw - 10), r.bottom + 20]);
+    cands.push([clamp(r.left, 10, W - pw - 10), r.top - ph - 20]);
+  }
+  if (!r) {
+    // 无目标时固定右下角，避免遮挡顶栏按钮
+    panel.style.left = (W - pw - 24) + 'px';
+    panel.style.top = (H - ph - 24) + 'px';
+    return;
+  }
+  cands.push([24, H - ph - 24], [W - pw - 24, 24], [W - pw - 24, H - ph - 24]);
+  const fits = ([x, y]) => x >= 0 && y >= 0 && x + pw <= W && y + ph <= H
+    && (!r || x > r.right + 4 || x + pw < r.left - 4 || y > r.bottom + 4 || y + ph < r.top - 4);
+  const pos = cands.find(fits) || [W - pw - 24, H - ph - 24];
+  panel.style.left = pos[0] + 'px';
+  panel.style.top = pos[1] + 'px';
+}
+
+// 引导卡片可拖动（避免遮挡用户想点的位置），进入新步骤时恢复自动定位
+(function tutPanelDragInit() {
+  let drag = null;
+  document.addEventListener('mousedown', (e) => {
+    const panel = document.getElementById('tutPanel');
+    if (!panel || !panel.contains(e.target) || e.target.closest('button')) return;
+    drag = { dx: e.clientX - panel.offsetLeft, dy: e.clientY - panel.offsetTop };
+    e.preventDefault();
+  });
+  document.addEventListener('mousemove', (e) => {
+    if (!drag) return;
+    tutManualPos = { x: Math.max(0, e.clientX - drag.dx), y: Math.max(0, e.clientY - drag.dy) };
+  });
+  document.addEventListener('mouseup', () => { drag = null; });
+})();
+
+function exitTutorial() {
+  if (!confirm('确定退出教程吗？\n\n教程中填写、上传、修改的所有内容都不会保存，将被全部丢弃；你的真实数据不受任何影响。')) return;
+  doExitTutorial();
+}
+function finishTutorial() { doExitTutorial(); }
+
+async function doExitTutorial() {
+  tutorialActive = false;
+  cancelAnimationFrame(tutRafId);
+  window.fetch = tutorialRealFetch;
+  document.getElementById('tutSpotlight')?.remove();
+  document.getElementById('tutPanel')?.remove();
+  try { closeImageViewer(); } catch (e) {}
+  tutCloseAllForms();
+  // 还原表格视图的个人偏好（教程中的改动只留在教程里）
+  if (tutSavedState) {
+    if (tutSavedState.visibleCols == null) localStorage.removeItem('tableVisibleCols');
+    else localStorage.setItem('tableVisibleCols', tutSavedState.visibleCols);
+    if (tutSavedState.frozenCols == null) localStorage.removeItem('tableFrozenCols');
+    else localStorage.setItem('tableFrozenCols', tutSavedState.frozenCols);
+    viewMode = tutSavedState.viewMode;
+  }
+  tableVisibleCols = null;
+  frozenTableCols = null;
+  document.getElementById('viewToggleBtn').textContent = viewMode === 'table' ? '🗂 卡片视图' : '📋 表格视图';
+  document.getElementById('tableViewContainer').style.display = viewMode === 'table' ? '' : 'none';
+  document.getElementById('cardsContainer').style.display = viewMode === 'table' ? 'none' : '';
+  await loadAll();
+  alert('已退出教程。教程数据未保存，你的真实数据未受任何影响。');
+}
+
+// ============================================================
 // 启动
 // ============================================================
 loadAll();
 </script>
+
+</body>
+</html>

@@ -25,6 +25,7 @@ CUSTOM_OPTIONS_FILE = os.path.join(DATA_DIR, 'custom_options.json')
 EVENTS_FILE = os.path.join(DATA_DIR, 'events.json')
 TABLE_TEMPLATES_FILE = os.path.join(DATA_DIR, 'table_templates.json')
 HISTORY_FILE = os.path.join(DATA_DIR, 'history.json')
+FURNACE_FILE = os.path.join(DATA_DIR, 'furnace.json')
 
 BASE_EXTRA_FIELDS = ['生长日期', '生长开始具体时间', '摆放位置', '生长备注']
 
@@ -167,6 +168,47 @@ def get_history(entity_type, entity_id):
     out = [h for h in hist if h.get('entity_type') == entity_type and h.get('entity_id') == entity_id]
     out.reverse()  # 最新的在前
     return jsonify({'history': out})
+
+# ============================================================
+# 炉序设置（按设备+日期记录"首炉空跑"，按生长编号记录手动炉序）
+# ============================================================
+@app.route('/api/furnace', methods=['GET'])
+def get_furnace_settings():
+    return jsonify(read_json(FURNACE_FILE, {'skip_first': {}, 'overrides': {}}))
+
+@app.route('/api/furnace', methods=['POST'])
+def set_furnace_skip():
+    body = request.json or {}
+    device = body.get('device', '')
+    date = body.get('date', '')
+    if not device or not date:
+        return jsonify({'error': 'device and date required'}), 400
+    data = read_json(FURNACE_FILE, {'skip_first': {}, 'overrides': {}})
+    key = f"{device}|{date}"
+    if body.get('skip_first'):
+        data['skip_first'][key] = True
+    else:
+        data['skip_first'].pop(key, None)
+    write_json(FURNACE_FILE, data)
+    return jsonify(data)
+
+@app.route('/api/furnace/override', methods=['POST'])
+def set_furnace_override():
+    body = request.json or {}
+    growth_id = body.get('growth_id', '')
+    if not growth_id:
+        return jsonify({'error': 'growth_id required'}), 400
+    data = read_json(FURNACE_FILE, {'skip_first': {}, 'overrides': {}})
+    order = body.get('order')
+    if order is None or order == '':
+        data['overrides'].pop(growth_id, None)
+    else:
+        try:
+            data['overrides'][growth_id] = int(order)
+        except (TypeError, ValueError):
+            return jsonify({'error': 'order must be int'}), 400
+    write_json(FURNACE_FILE, data)
+    return jsonify(data)
 
 @app.route('/')
 def index():
@@ -918,4 +960,19 @@ if __name__ == '__main__':
     print("  请在浏览器访问： http://localhost:5000")
     print("  关闭此窗口即可退出程序")
     print("=" * 50)
+    # 等 Flask 真正就绪后再自动打开浏览器（避免浏览器打开过早显示"拒绝连接"）
+    import threading
+    import webbrowser
+    def _open_browser_when_ready():
+        import socket
+        import time
+        for _ in range(60):
+            try:
+                s = socket.create_connection(('127.0.0.1', 5000), 1)
+                s.close()
+                webbrowser.open('http://127.0.0.1:5000/')
+                return
+            except OSError:
+                time.sleep(1)
+    threading.Thread(target=_open_browser_when_ready, daemon=True).start()
     app.run(host='127.0.0.1', port=5000, debug=False, threaded=True)
